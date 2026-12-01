@@ -55,7 +55,7 @@ pnpm --filter @omooye/api admin:create --email you@example.com --name "Your Name
 | `PATCH /admin/vehicles/:id/status` (reserve, release, sell), `PATCH /admin/vehicles/:id/feature`                       | Super Admin, Inventory Manager; reversing a sale: Super Admin                  |
 | `POST /admin/media/signature`, `/admin/vehicles/:id/images` (attach, reorder, primary, delete)                         | Super Admin, Inventory Manager                                                 |
 | `POST`/`PATCH /admin/categories`, `/admin/makes`, `/admin/models`; `DELETE /admin/categories/:id`                      | Super Admin                                                                    |
-| `DELETE /admin/users/:id/sessions`                                                                                     | Super Admin                                                                    |
+| `GET /admin/users`, `DELETE /admin/users/:id/sessions`                                                                 | Super Admin                                                                    |
 | `POST`/`GET /admin/enquiries`, `GET /admin/enquiries/:id`, `PATCH …/status`, `POST …/notes`, `PATCH …/follow-up`       | Any administrator; Sales Representatives see only enquiries assigned to them   |
 | `PATCH /admin/enquiries/:id/assign`                                                                                    | Super Admin                                                                    |
 | `GET /admin/customers`, `/admin/customers/:id`, `/admin/customers/:id/enquiries`                                       | Any administrator; Sales Representatives see their own customers               |
@@ -75,6 +75,19 @@ Enquiries: phone numbers are stored in E.164 (Nigerian local numbers become +234
 - WhatsApp buttons (home, listing cards, vehicle and contact pages) appear once `whatsapp_number` is set; until then pages offer the phone number. Clicks are counted as analytics events, never as enquiries.
 - Sold cars keep their page with a Sold banner. After `sold_sitemap_days` (90) they leave the sitemap; after `sold_gone_days` (180) `src/proxy.ts` answers 410 Gone.
 - Page-weight budget (AM-08): `pnpm --filter @omooye/web check:page-weight <vehicle page URL>`. CI runs it against a seeded car.
+
+## Dashboard
+
+The admin dashboard lives at `/admin` in `apps/web` (sign in at `/admin/login`). Its pages run in the browser and call the API with the admin's session cookie, so every permission is still enforced by the API.
+
+| Screen                                                           | Who                                                                                              |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Overview, vehicles (list and detail), enquiries, customers       | Everyone; Sales Representatives see their own enquiries and customers, and can't change vehicles |
+| Add and edit vehicles, photos, publish, reserve, sell, archive   | Super Admin, Inventory Manager                                                                   |
+| Categories, makes and models                                     | Super Admin changes them; Inventory Managers can view                                            |
+| Assign enquiries, export or anonymise a customer, reverse a sale | Super Admin                                                                                      |
+
+Photo uploads need the Cloudinary settings in `apps/api/.env`. The password-reset email links to `/admin/reset-password`.
 
 ## Everyday commands
 

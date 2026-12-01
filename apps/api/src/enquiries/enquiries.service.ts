@@ -375,7 +375,11 @@ export class EnquiriesService {
   private checkPreferredDate(date: string | undefined) {
     if (!date) return [];
     const parsed = new Date(`${date}T00:00:00Z`);
-    const today = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z');
+    // "Today" in the earliest time zone (UTC-12), so a visitor just past midnight in Lagos
+    // or California isn't told their today is in the past.
+    const today = new Date(
+      new Date(Date.now() - 12 * 3_600_000).toISOString().slice(0, 10) + 'T00:00:00Z',
+    );
     if (Number.isNaN(parsed.getTime()) || parsed < today) {
       return [{ field: 'preferredDate', message: 'Choose today or a later date' }];
     }

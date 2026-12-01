@@ -60,6 +60,16 @@ describe('Admin vehicles (VEH-001 to VEH-004, VEH-015, VEH-020)', () => {
     salesRep = await loginAs(app, 'sales_representative@omooye.test');
   });
 
+  it('clears optional fields sent as null', async () => {
+    const { body } = await createCamry().expect(201);
+    const { body: updated } = await http()
+      .patch(`/api/v1/admin/vehicles/${body.data.id}`)
+      .set('Cookie', manager)
+      .send({ mileage: null, exteriorColor: null, videoUrl: null })
+      .expect(200);
+    expect(updated.data).toMatchObject({ mileage: null, exteriorColor: null, videoUrl: null });
+  });
+
   describe('access', () => {
     it('requires a session', async () => {
       await http().get('/api/v1/admin/vehicles').expect(401);

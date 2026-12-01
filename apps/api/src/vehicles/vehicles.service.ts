@@ -83,7 +83,8 @@ export class VehiclesService {
     const data: Prisma.VehicleUncheckedUpdateInput = {
       ...(fields satisfies Partial<VehicleFields>),
       ...(price !== undefined && { price: String(price) }),
-      ...(mileage !== undefined && { mileage: BigInt(mileage) }),
+      // null clears the mileage; a number replaces it.
+      ...(mileage !== undefined && { mileage: mileage === null ? null : BigInt(mileage) }),
       updatedById: actor.user.id,
     };
     const changed = Object.keys(dto);

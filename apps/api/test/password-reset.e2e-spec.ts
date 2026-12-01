@@ -110,6 +110,13 @@ describe('Password reset and session revocation (AUTH-006, AUTH-009)', () => {
 
     await http().get('/api/v1/auth/me').set('Cookie', repCookie).expect(401);
     await http().get('/api/v1/auth/me').set('Cookie', superAdmin).expect(200);
+
+    const users = await http().get('/api/v1/admin/users').set('Cookie', superAdmin).expect(200);
+    expect(users.body.data.map((u: { email: string }) => u.email).sort()).toEqual([
+      rep.email,
+      'super_admin@omooye.test',
+    ]);
+    expect(JSON.stringify(users.body)).not.toContain('passwordHash');
     const [entry] = await prisma.auditLog.findMany({ where: { action: 'admin.sessions_revoked' } });
     expect(entry?.metadata).toMatchObject({ sessionsRevoked: 2 });
   });
