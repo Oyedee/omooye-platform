@@ -4,6 +4,7 @@ import { CircleAlert, CircleCheck } from 'lucide-react';
 import Link from 'next/link';
 import { type FormEvent, useId, useRef, useState } from 'react';
 import { type FieldError, submitEnquiry } from '@/lib/browser-api';
+import { localDate } from '@/lib/dates';
 import { buttonClass } from './button';
 
 const TYPES = [
@@ -27,7 +28,7 @@ const TIMES = [
 ] as const;
 
 const newKey = () => crypto.randomUUID();
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDate();
 
 const field = 'flex flex-col gap-1 font-ui text-label font-semibold';
 const control =
