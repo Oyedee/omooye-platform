@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { validateEnv } from './env.js';
+
+const base = {
+  DATABASE_URL: 'postgresql://localhost:5432/omooye_test',
+  SESSION_SECRET: 'x'.repeat(32),
+  ANALYTICS_HASH_SALT_SECRET: 'y'.repeat(32),
+};
+
+describe('validateEnv', () => {
+  it('applies defaults', () => {
+    const env = validateEnv(base);
+    expect(env.PORT).toBe(4000);
+    expect(env.NODE_ENV).toBe('development');
+    expect(env.FRONTEND_URL).toBe('http://localhost:3000');
+  });
+
+  it('rejects a short session secret', () => {
+    expect(() => validateEnv({ ...base, SESSION_SECRET: 'short' })).toThrow(/SESSION_SECRET/);
+  });
+
+  it('rejects a non-PostgreSQL database URL', () => {
+    expect(() => validateEnv({ ...base, DATABASE_URL: 'mysql://localhost/db' })).toThrow(
+      /DATABASE_URL/,
+    );
+  });
+
+  it('requires service credentials in production', () => {
+    expect(() => validateEnv({ ...base, NODE_ENV: 'production' })).toThrow(/CLOUDINARY_CLOUD_NAME/);
+  });
+
+  it('treats empty optional values as unset', () => {
+    expect(validateEnv({ ...base, SENTRY_DSN: '' }).SENTRY_DSN).toBeUndefined();
+  });
+});

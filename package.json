@@ -1,0 +1,26 @@
+{
+  "name": "omooye-platform",
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:migrate": "pnpm --filter @omooye/api db:migrate",
+    "db:deploy": "pnpm --filter @omooye/api db:deploy",
+    "db:seed": "pnpm --filter @omooye/api db:seed",
+    "db:studio": "pnpm --filter @omooye/api db:studio"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1",
+    "turbo": "^2.11.13",
+    "typescript": "~6.0.3"
+  }
+}

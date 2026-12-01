@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+@import '../styles/tokens.css';
+
+@theme inline {
+  --color-brand-red: var(--brand-red);
+  --color-brand-orange: var(--brand-orange);
+  --color-on-orange: var(--on-orange);
+  --color-brand-navy: var(--brand-navy);
+  --color-navy-600: var(--navy-600);
+  --color-navy-500: var(--navy-500);
+  --color-tag-steel: var(--tag-steel);
+  --color-surface: var(--surface);
+  --color-surface-sky: var(--surface-sky);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-on-navy: var(--ink-on-navy);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-on-action: var(--on-action);
+  --color-red-text: var(--red-text);
+  --color-link: var(--link);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-focus: var(--focus);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  /*
+   * Ogaranya is the brand face, but its licence forbids making the files downloadable,
+   * which serving a webfont does. Rubik stands in until that is resolved.
+   */
+  --font-display: var(--font-rubik), system-ui, sans-serif;
+  --font-sans: var(--font-rubik), system-ui, sans-serif;
+  --font-ui: var(--font-rubik), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, Menlo, monospace;
+
+  /* Type scale from the design system */
+  --text-display-xl: 64px;
+  --text-display-xl--line-height: 64px;
+  --text-display-lg: 44px;
+  --text-display-lg--line-height: 48px;
+  --text-headline: 30px;
+  --text-headline--line-height: 36px;
+  --text-title: 20px;
+  --text-title--line-height: 26px;
+  --text-eyebrow: 13px;
+  --text-eyebrow--line-height: 16px;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-label: 15px;
+  --text-label--line-height: 20px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-price: 40px;
+  --text-price--line-height: 40px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+  --radius-band: 40px;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
+}
+
+html {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.text-heat {
+  background: linear-gradient(90deg, var(--brand-red), var(--brand-orange));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

@@ -1,0 +1,7 @@
+{
+  "extends": "@omooye/tsconfig/nestjs.json",
+  "compilerOptions": {
+    "rootDir": "."
+  },
+  "include": ["src", "test", "prisma", "prisma.config.ts", "vitest.config.ts"]
+}
