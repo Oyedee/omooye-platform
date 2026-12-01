@@ -13,6 +13,7 @@ const productionOnly = [
   'WHATSAPP_PHONE_NUMBER',
   'SENTRY_DSN',
   'RESEND_API_KEY',
+  'MAIL_FROM',
 ] as const;
 
 export const envSchema = z
@@ -31,6 +32,7 @@ export const envSchema = z
     WHATSAPP_PHONE_NUMBER: optional,
     SENTRY_DSN: optional,
     RESEND_API_KEY: optional,
+    MAIL_FROM: optional,
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
@@ -41,12 +43,16 @@ export const envSchema = z
     }
   });
 
-export type Env = z.infer<typeof envSchema>;
+type ParsedEnv = z.infer<typeof envSchema>;
+/** MAIL_FROM falls back to Resend's test sender outside production. */
+export type Env = Omit<ParsedEnv, 'MAIL_FROM'> & { MAIL_FROM: string };
 
 export function validateEnv(config: Record<string, unknown>): Env {
   const result = envSchema.safeParse(config);
   if (!result.success) {
     throw new Error(`Invalid environment configuration:\n${z.prettifyError(result.error)}`);
   }
-  return result.data;
+  return { ...result.data, MAIL_FROM: result.data.MAIL_FROM ?? DEV_MAIL_FROM };
 }
+
+const DEV_MAIL_FROM = 'OMO-OYE Enterprise <onboarding@resend.dev>';

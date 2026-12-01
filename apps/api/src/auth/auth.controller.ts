@@ -18,6 +18,8 @@ import { AuthService } from './auth.service.js';
 import type { AuthenticatedRequest, SessionUser } from './auth.types.js';
 import { CurrentUser, Public } from './decorators.js';
 import { LoginDto } from './dto/login.dto.js';
+import { ForgotPasswordDto, ResetPasswordDto } from './dto/password-reset.dto.js';
+import { PasswordResetService } from './password-reset.service.js';
 import { SESSION_COOKIE } from './session-token.js';
 
 @Controller('auth')
@@ -26,6 +28,7 @@ export class AuthController {
 
   constructor(
     private readonly auth: AuthService,
+    private readonly passwordReset: PasswordResetService,
     config: ConfigService<Env, true>,
   ) {
     this.cookieBase = {
@@ -70,5 +73,24 @@ export class AuthController {
   @Get('me')
   me(@CurrentUser() user: SessionUser) {
     return ok({ user }, 'Current administrator');
+  }
+
+  /** AUTH-006. Same answer whether or not the email has an account. */
+  @Public()
+  @Throttle({ default: { limit: 3, ttl: 60_000 } })
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  async forgotPassword(@Body() body: ForgotPasswordDto) {
+    await this.passwordReset.request(body.email);
+    return ok(null, 'If that email has an account, a reset link is on its way.');
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  async resetPassword(@Body() body: ResetPasswordDto, @Req() req: AuthenticatedRequest) {
+    await this.passwordReset.reset(body.token, body.password, req.ip);
+    return ok(null, 'Password changed. Sign in with your new password.');
   }
 }

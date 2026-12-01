@@ -1,14 +1,18 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AuditModule } from './audit/audit.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { CatalogueModule } from './catalogue/catalogue.module.js';
 import { RolesGuard } from './auth/roles.guard.js';
 import { SessionGuard } from './auth/session.guard.js';
 import { AppThrottlerGuard } from './auth/throttler.guard.js';
 import { validateEnv } from './config/env.js';
 import { HealthModule } from './health/health.module.js';
+import { MailModule } from './mail/mail.module.js';
+import { MediaModule } from './media/media.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { VehiclesModule } from './vehicles/vehicles.module.js';
 
@@ -22,11 +26,15 @@ import { VehiclesModule } from './vehicles/vehicles.module.js';
     }),
     // A ceiling for every route; login sets its own, tighter limit.
     ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 120 }]),
+    ScheduleModule.forRoot(),
     PrismaModule,
     AuditModule,
+    MailModule,
     AuthModule,
     HealthModule,
     VehiclesModule,
+    CatalogueModule,
+    MediaModule,
   ],
   providers: [
     // Order matters: rate limit, then authenticate, then authorise.
