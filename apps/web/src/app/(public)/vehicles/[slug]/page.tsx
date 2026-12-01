@@ -3,11 +3,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import { ButtonLink } from '@/components/button';
+import { buttonClass } from '@/components/button';
+import { EnquiryForm } from '@/components/enquiry-form';
 import { Gallery } from '@/components/gallery';
 import { JsonLd } from '@/components/json-ld';
 import { Price } from '@/components/price';
 import { StatusBadge } from '@/components/status-badge';
+import { TrackView } from '@/components/track-view';
+import { TrackedLink } from '@/components/tracked-link';
 import { VehicleGrid } from '@/components/vehicle-card';
 import { ApiError, getSettings, getSimilar, getVehicle } from '@/lib/api';
 import { brand } from '@/lib/brand';
@@ -22,7 +25,13 @@ import {
   registrationLabel,
   titleCase,
 } from '@/lib/format';
-import { contactFrom, SITE_URL, vehicleWhatsappText, whatsappLink } from '@/lib/site';
+import {
+  contactFrom,
+  PRIVACY_POLICY_VERSION,
+  SITE_URL,
+  vehicleWhatsappText,
+  whatsappLink,
+} from '@/lib/site';
 import type { VehicleDetail } from '@/lib/types';
 
 export const revalidate = 60;
@@ -134,13 +143,14 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
       <h2 className="font-display text-headline">
         {sold ? 'Cars like this one, for sale now' : 'Similar cars'}
       </h2>
-      <VehicleGrid vehicles={similar} />
+      <VehicleGrid vehicles={similar} whatsappDigits={contact.whatsappDigits} />
     </section>
   );
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4 py-8 md:px-6">
       <JsonLd data={structuredData(v)} />
+      <TrackView vehicleId={v.id} />
 
       {sold && (
         <div className="flex flex-col gap-2 rounded-lg border-2 border-danger p-6">
@@ -189,33 +199,45 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
             <div className="flex flex-col gap-3">
               {contact.whatsappDigits ? (
                 <>
-                  <ButtonLink
+                  <TrackedLink
                     href={whatsappLink(
                       contact.whatsappDigits,
                       vehicleWhatsappText(v, formatUsd, formatNgn),
                     )}
-                    size="lg"
-                    icon={<MessageCircle aria-hidden size={20} />}
+                    event="WHATSAPP_CLICK"
+                    placement="VEHICLE_DETAIL"
+                    vehicleId={v.id}
+                    className={buttonClass('primary', 'lg')}
                   >
+                    <MessageCircle aria-hidden size={20} />
                     Ask about this car on WhatsApp
-                  </ButtonLink>
-                  <ButtonLink
+                  </TrackedLink>
+                  <TrackedLink
                     href={contact.phoneHref}
-                    variant="outline"
-                    icon={<Phone aria-hidden size={18} />}
+                    event="PHONE_CLICK"
+                    placement="VEHICLE_DETAIL"
+                    vehicleId={v.id}
+                    className={buttonClass('outline')}
                   >
+                    <Phone aria-hidden size={18} />
                     Call {contact.phoneDisplay}
-                  </ButtonLink>
+                  </TrackedLink>
                 </>
               ) : (
-                <ButtonLink
+                <TrackedLink
                   href={contact.phoneHref}
-                  size="lg"
-                  icon={<Phone aria-hidden size={20} />}
+                  event="PHONE_CLICK"
+                  placement="VEHICLE_DETAIL"
+                  vehicleId={v.id}
+                  className={buttonClass('primary', 'lg')}
                 >
+                  <Phone aria-hidden size={20} />
                   Call {contact.phoneDisplay}
-                </ButtonLink>
+                </TrackedLink>
               )}
+              <a href="#enquire" className="font-ui text-label font-semibold text-link underline">
+                Or send us your questions
+              </a>
               <p className="text-body-sm text-ink-muted">
                 Quote stock number <span className="font-mono">{v.stockNumber}</span> when you get
                 in touch.
@@ -303,6 +325,23 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
           />
         </section>
       </div>
+
+      {/* ENQ-011: no enquiries about sold cars (FR-004, FR-006) */}
+      {!sold && (
+        <section
+          id="enquire"
+          aria-labelledby="enquire-title"
+          className="flex max-w-3xl scroll-mt-8 flex-col gap-4"
+        >
+          <h2 id="enquire-title" className="font-display text-headline">
+            Ask about this car
+          </h2>
+          <EnquiryForm
+            vehicle={{ id: v.id, title: v.title, stockNumber: v.stockNumber }}
+            privacyPolicyVersion={settings?.privacyPolicyVersion ?? PRIVACY_POLICY_VERSION}
+          />
+        </section>
+      )}
 
       {!sold && similarSection}
     </div>

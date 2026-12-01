@@ -39,6 +39,9 @@ export function SiteFooter({ contact }: { contact: Contact }) {
             <Link href="/contact" className="hover:underline">
               Contact and directions
             </Link>
+            <Link href="/privacy" className="hover:underline">
+              Privacy policy
+            </Link>
           </nav>
         </div>
       </div>

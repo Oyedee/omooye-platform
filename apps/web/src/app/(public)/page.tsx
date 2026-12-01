@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ButtonLink, buttonClass } from '@/components/button';
 import { Pill, Section } from '@/components/brand-bits';
+import { TrackedLink } from '@/components/tracked-link';
 import { VehicleGrid } from '@/components/vehicle-card';
 import { getCategories, getFeatured, getMakes, getRecent, getSettings } from '@/lib/api';
 import { brand } from '@/lib/brand';
@@ -73,7 +74,7 @@ export default async function HomePage() {
 
       {featured.length > 0 && (
         <Section kicker="Featured" title="Hand-picked this week">
-          <VehicleGrid vehicles={featured.slice(0, 6)} />
+          <VehicleGrid vehicles={featured.slice(0, 6)} whatsappDigits={contact.whatsappDigits} />
         </Section>
       )}
 
@@ -92,7 +93,7 @@ export default async function HomePage() {
         }
       >
         {recentOnly.length > 0 ? (
-          <VehicleGrid vehicles={recentOnly} />
+          <VehicleGrid vehicles={recentOnly} whatsappDigits={contact.whatsappDigits} />
         ) : (
           <p className="text-body text-ink-muted">
             New stock is on its way. Call {contact.phoneDisplay} and tell us the car you want: we
@@ -169,13 +170,15 @@ export default async function HomePage() {
             More about OMO-OYE
           </ButtonLink>
           {contact.whatsappDigits && (
-            <ButtonLink
+            <TrackedLink
               href={whatsappLink(contact.whatsappDigits, 'Hello OMO-OYE, I am looking for a car.')}
-              variant="navy"
-              icon={<MessageCircle aria-hidden size={18} />}
+              event="WHATSAPP_CLICK"
+              placement="HOMEPAGE"
+              className={buttonClass('navy')}
             >
+              <MessageCircle aria-hidden size={18} />
               Chat on WhatsApp
-            </ButtonLink>
+            </TrackedLink>
           )}
         </div>
       </Section>

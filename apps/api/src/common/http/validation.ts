@@ -5,7 +5,11 @@ import { validationFailed } from './errors.js';
 function flatten(errors: ValidationError[], parent = ''): FieldError[] {
   return errors.flatMap((error) => {
     const field = parent ? `${parent}.${error.property}` : error.property;
-    const own = Object.values(error.constraints ?? {}).map((message) => ({ field, message }));
+    // One message per field. A missing value fails every rule, so prefer the type rule
+    // (isString, isEnum, …), whose message says what to enter, over length limits.
+    const constraints = Object.entries(error.constraints ?? {});
+    const chosen = constraints.find(([rule]) => rule.startsWith('is')) ?? constraints[0];
+    const own = chosen ? [{ field, message: chosen[1] }] : [];
     return [...own, ...flatten(error.children ?? [], field)];
   });
 }

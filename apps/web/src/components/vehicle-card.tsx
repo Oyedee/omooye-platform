@@ -1,18 +1,23 @@
-import { Car } from 'lucide-react';
+import { Car, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
-import { vehicleMeta } from '@/lib/format';
+import { formatNgn, formatUsd, vehicleMeta } from '@/lib/format';
+import { vehicleWhatsappText, whatsappLink } from '@/lib/site';
 import { VehicleImage } from './vehicle-image';
 import type { VehicleCard as Vehicle } from '@/lib/types';
 import { Price } from './price';
 import { StatusBadge } from './status-badge';
+import { TrackedLink } from './tracked-link';
 
 /** FR-002: photo, name, stock number, meta line, availability and price. */
 export function VehicleCard({
   vehicle,
   priority = false,
+  whatsappDigits = null,
 }: {
   vehicle: Vehicle;
   priority?: boolean;
+  /** FR-005: when set, cards for cars on sale get their own WhatsApp link. */
+  whatsappDigits?: string | null;
 }) {
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-lg bg-surface-raised shadow-card transition-shadow hover:shadow-lift">
@@ -41,8 +46,25 @@ export function VehicleCard({
         </div>
         <p className="font-mono text-caption text-ink-muted">{vehicle.stockNumber}</p>
         <p className="text-body-sm text-ink-muted">{vehicleMeta(vehicle)}</p>
-        <div className="mt-auto">
+        <div className="mt-auto flex items-end justify-between gap-3">
           <Price {...vehicle} />
+          {whatsappDigits && vehicle.availabilityStatus !== 'SOLD' && (
+            // Above the card's full-size link, so it opens WhatsApp rather than the car page.
+            <TrackedLink
+              href={whatsappLink(
+                whatsappDigits,
+                vehicleWhatsappText(vehicle, formatUsd, formatNgn),
+              )}
+              event="WHATSAPP_CLICK"
+              placement="LISTING_CARD"
+              vehicleId={vehicle.id}
+              aria-label={`Ask about the ${vehicle.title} on WhatsApp`}
+              className="relative z-10 flex shrink-0 items-center gap-1 rounded-md border border-border-strong px-3 py-2 font-ui text-label font-semibold hover:border-brand-navy"
+            >
+              <MessageCircle aria-hidden size={18} />
+              WhatsApp
+            </TrackedLink>
+          )}
         </div>
       </div>
     </article>
@@ -52,16 +74,22 @@ export function VehicleCard({
 export function VehicleGrid({
   vehicles,
   priorityCount = 0,
+  whatsappDigits = null,
 }: {
   vehicles: Vehicle[];
   priorityCount?: number;
+  whatsappDigits?: string | null;
 }) {
   return (
     <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {vehicles.map((vehicle, index) => (
         <li key={vehicle.id} className="flex">
           <div className="w-full">
-            <VehicleCard vehicle={vehicle} priority={index < priorityCount} />
+            <VehicleCard
+              vehicle={vehicle}
+              priority={index < priorityCount}
+              whatsappDigits={whatsappDigits}
+            />
           </div>
         </li>
       ))}
