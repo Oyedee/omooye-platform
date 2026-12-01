@@ -52,3 +52,25 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+      # WEB-015 / AM-08: a details page must stay under 300 KB before its first photo and
+      # 1 MB in total. Seeds a published sample car, starts both apps and measures it.
+      - name: Page-weight budget
+        env:
+          # A fresh database: the test suite leaves rows behind in omooye_test.
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/omooye_page_weight
+          NODE_ENV: test
+          SESSION_SECRET: ci-session-secret-at-least-32-characters-long
+          ANALYTICS_HASH_SALT_SECRET: ci-analytics-salt-at-least-32-characters-long
+        run: |
+          psql postgresql://postgres:postgres@localhost:5432/omooye_test -c 'CREATE DATABASE omooye_page_weight'
+          pnpm --filter @omooye/api exec prisma migrate deploy
+          pnpm --filter @omooye/api exec prisma db seed
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/api/prisma/fixtures/page-weight.sql
+          (cd apps/api && node dist/main.js > /tmp/api.log 2>&1 &)
+          (cd apps/web && pnpm start > /tmp/web.log 2>&1 &)
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:4000/api/v1/health > /dev/null && curl -sf http://localhost:3000/robots.txt > /dev/null && break
+            sleep 1
+          done
+          pnpm --filter @omooye/web check:page-weight http://localhost:3000/vehicles/2022-toyota-camry-omo-00001 || { cat /tmp/api.log /tmp/web.log; exit 1; }

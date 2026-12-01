@@ -58,6 +58,15 @@ Sessions are HTTP-only cookies backed by `admin_sessions`, which stores only an 
 
 Images upload from the browser straight to Cloudinary with a signature from the API, which then checks each file with Cloudinary before attaching it. Without the `CLOUDINARY_*` settings the upload endpoints answer 503. Without `RESEND_API_KEY`, emails (password resets, ended reservations) aren't sent; the API logs only their subject. A job every 15 minutes returns expired reservations to available and emails the Inventory Managers.
 
+## Website
+
+`apps/web` renders the public site on the server: home, cars for sale with filters in the URL, category pages, vehicle pages with the Documents & price panel, about, contact, `sitemap.xml` and `robots.txt`. Pages cache API data for 60 seconds.
+
+- Prices are in USD. The naira equivalent appears only when `usd_rate` was set in the last 7 days; until the settings screen exists, set it in the `site_settings` table as `{ "rate": 1600, "setAt": "<ISO time>" }`.
+- WhatsApp buttons appear once `whatsapp_number` is set; until then pages offer the phone number.
+- Sold cars keep their page with a Sold banner. After `sold_sitemap_days` (90) they leave the sitemap; after `sold_gone_days` (180) `src/proxy.ts` answers 410 Gone.
+- Page-weight budget (AM-08): `pnpm --filter @omooye/web check:page-weight <vehicle page URL>`. CI runs it against a seeded car.
+
 ## Everyday commands
 
 | Command                                      | What it does                                                               |

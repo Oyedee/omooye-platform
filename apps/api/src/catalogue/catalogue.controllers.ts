@@ -10,6 +10,7 @@ import {
   Post,
   Req,
 } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
 import type { AuthenticatedRequest, SessionUser } from '../auth/auth.types.js';
 import { CurrentUser, Public, Roles } from '../auth/decorators.js';
 import { ok } from '../common/http/api-response.js';
@@ -32,6 +33,7 @@ function withCount<T extends { _count: { vehicles: number } }>({ _count, ...rest
 
 /** Public catalogue, API spec §4–5. Only active entries; counts are vehicles on sale. */
 @Public()
+@SkipThrottle()
 @Controller()
 export class PublicCatalogueController {
   constructor(private readonly catalogue: CatalogueService) {}

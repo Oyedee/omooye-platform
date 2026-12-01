@@ -1,0 +1,53 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { freshRate, type UsdRate } from './pricing.js';
+
+/** Defaults for settings the seed or an admin may not have set yet. */
+const DEFAULTS = { sold_sitemap_days: 90, sold_gone_days: 180 } as const;
+
+/** Site settings (PRD §12, SiteSetting). Admin editing arrives with the CMS epic. */
+@Injectable()
+export class SettingsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async all(): Promise<Record<string, unknown>> {
+    const rows = await this.prisma.siteSetting.findMany();
+    return Object.fromEntries(rows.map((row) => [row.key, row.value]));
+  }
+
+  async usdRate(): Promise<UsdRate | null> {
+    const row = await this.prisma.siteSetting.findUnique({ where: { key: 'usd_rate' } });
+    return freshRate(row?.value);
+  }
+
+  /** AM-06: days after a sale that a vehicle stays in the sitemap, and until its page is gone. */
+  async soldPeriods(): Promise<{ sitemapDays: number; goneDays: number }> {
+    const settings = await this.all();
+    const days = (key: keyof typeof DEFAULTS) => {
+      const value = settings[key];
+      return typeof value === 'number' && value > 0 ? value : DEFAULTS[key];
+    };
+    return { sitemapDays: days('sold_sitemap_days'), goneDays: days('sold_gone_days') };
+  }
+
+  /** GET /settings/public (API spec §11). Internal settings never leave the API. */
+  async publicSettings() {
+    const settings = await this.all();
+    const text = (key: string) =>
+      typeof settings[key] === 'string' ? (settings[key] as string) : null;
+    const rate = freshRate(settings.usd_rate);
+    return {
+      dealershipName: text('dealership_name'),
+      phone: text('dealership_phone'),
+      whatsappNumber: text('whatsapp_number'),
+      email: text('dealership_email'),
+      address: text('dealership_address'),
+      businessHours: settings.business_hours ?? null,
+      socialLinks: settings.social_links ?? null,
+      homepageHero: settings.homepage_hero ?? null,
+      currency: 'USD',
+      usdRate: rate ? { rate: rate.rate, setAt: rate.setAt.toISOString() } : null,
+      privacyPolicyVersion: text('privacy_policy_version'),
+    };
+  }
+}

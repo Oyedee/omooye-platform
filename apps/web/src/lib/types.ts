@@ -1,0 +1,98 @@
+/** Shapes returned by the public API (API spec §3, §4, §5, §11). */
+
+export type Availability = 'AVAILABLE' | 'RESERVED' | 'SOLD';
+export type Condition = 'BRAND_NEW' | 'FOREIGN_USED' | 'LOCALLY_USED';
+export type CustomsStatus = 'CLEARED' | 'NOT_CLEARED' | 'NOT_APPLICABLE';
+export type RegistrationStatus = 'REGISTERED' | 'UNREGISTERED';
+export type MileageUnit = 'KM' | 'MI';
+
+export interface NamedRef {
+  name: string;
+  slug: string;
+}
+
+export interface VehicleCard {
+  id: string;
+  slug: string;
+  stockNumber: string;
+  title: string;
+  year: number;
+  make: NamedRef;
+  model: NamedRef;
+  category: NamedRef;
+  price: number;
+  currency: 'USD';
+  priceNgn: number | null;
+  ngnRateSetAt: string | null;
+  priceNegotiable: boolean;
+  condition: Condition;
+  transmission: string | null;
+  fuelType: string | null;
+  mileage: number | null;
+  mileageUnit: MileageUnit;
+  mileageKm: number | null;
+  availabilityStatus: Availability;
+  primaryImage: { url: string; alt: string } | null;
+  publishedAt: string | null;
+}
+
+export interface VehicleDetail extends VehicleCard {
+  vinLast6: string | null;
+  customsStatus: CustomsStatus;
+  registrationStatus: RegistrationStatus;
+  platesIncluded: boolean;
+  priceIncludes: string[];
+  exteriorColor: string | null;
+  interiorColor: string | null;
+  description: string;
+  features: string[];
+  specifications: Record<string, string | number | boolean>;
+  videoUrl: string | null;
+  images: { id: string; url: string; alt: string }[];
+  soldAt: string | null;
+  updatedAt: string;
+}
+
+export interface PageMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  vehicleCount: number;
+}
+
+export interface Make {
+  id: string;
+  name: string;
+  slug: string;
+  logoUrl: string | null;
+  vehicleCount: number;
+}
+
+export interface MakeWithModels {
+  id: string;
+  name: string;
+  slug: string;
+  models: { id: string; name: string; slug: string }[];
+}
+
+export interface PublicSettings {
+  dealershipName: string | null;
+  phone: string | null;
+  whatsappNumber: string | null;
+  email: string | null;
+  address: string | null;
+  businessHours: unknown;
+  socialLinks: unknown;
+  homepageHero: unknown;
+  currency: 'USD';
+  usdRate: { rate: number; setAt: string } | null;
+  privacyPolicyVersion: string | null;
+}

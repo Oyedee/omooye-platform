@@ -14,6 +14,7 @@ import { HealthModule } from './health/health.module.js';
 import { MailModule } from './mail/mail.module.js';
 import { MediaModule } from './media/media.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { SettingsModule } from './settings/settings.module.js';
 import { VehiclesModule } from './vehicles/vehicles.module.js';
 
 @Module({
@@ -30,6 +31,7 @@ import { VehiclesModule } from './vehicles/vehicles.module.js';
     PrismaModule,
     AuditModule,
     MailModule,
+    SettingsModule,
     AuthModule,
     HealthModule,
     VehiclesModule,

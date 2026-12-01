@@ -1,12 +1,15 @@
-import { ContactBand } from '@/components/contact-band';
+import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { getSettings } from '@/lib/api';
+import { contactFrom } from '@/lib/site';
 
-export default function PublicLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function PublicLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const contact = contactFrom(await getSettings());
   return (
     <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
+      <SiteHeader contact={contact} />
       <main className="flex-1">{children}</main>
-      <ContactBand />
+      <SiteFooter contact={contact} />
     </div>
   );
 }
