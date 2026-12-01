@@ -7,6 +7,8 @@ export default defineConfig({
   test: {
     include: ['src/**/*.spec.ts', 'test/**/*.e2e-spec.ts'],
     environment: 'node',
+    // End-to-end files share one test database, so they run one at a time.
+    fileParallelism: false,
     env: {
       NODE_ENV: 'test',
       DATABASE_URL: process.env.DATABASE_URL ?? 'postgresql://localhost:5432/omooye_test',

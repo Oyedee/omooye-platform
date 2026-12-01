@@ -30,6 +30,25 @@ pnpm dev                                       # web on :3000, API on :4000
 
 Check the API: `curl http://localhost:4000/api/v1/health`.
 
+Create the first administrator (you're asked for a password of at least 12 characters):
+
+```bash
+pnpm --filter @omooye/api admin:create --email you@example.com --name "Your Name"
+```
+
+`--role` defaults to `SUPER_ADMIN`; the others are `INVENTORY_MANAGER` and `SALES_REPRESENTATIVE`.
+
+## API so far
+
+| Endpoint                                                | Who                                                    |
+| ------------------------------------------------------- | ------------------------------------------------------ |
+| `GET /health`                                           | Public                                                 |
+| `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | Login is public, limited to 5 tries a minute per email |
+| `GET /admin/vehicles`, `GET /admin/vehicles/:id`        | Any administrator                                      |
+| `POST /admin/vehicles`, `PATCH /admin/vehicles/:id`     | Super Admin, Inventory Manager                         |
+
+Sessions are HTTP-only cookies backed by `admin_sessions`, which stores only an HMAC of each token. State-changing requests from any origin other than `FRONTEND_URL` are refused. Errors always come back as `{ success: false, message, errors? }`.
+
 ## Everyday commands
 
 | Command                                      | What it does                                                               |
