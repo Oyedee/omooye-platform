@@ -11,6 +11,7 @@ import { RolesGuard } from './auth/roles.guard.js';
 import { SessionGuard } from './auth/session.guard.js';
 import { AppThrottlerGuard } from './auth/throttler.guard.js';
 import { validateEnv } from './config/env.js';
+import { ContentModule } from './content/content.controllers.js';
 import { EnquiriesModule } from './enquiries/enquiries.module.js';
 import { HealthModule } from './health/health.module.js';
 import { MailModule } from './mail/mail.module.js';
@@ -41,6 +42,7 @@ import { VehiclesModule } from './vehicles/vehicles.module.js';
     MediaModule,
     EnquiriesModule,
     AnalyticsModule,
+    ContentModule,
   ],
   providers: [
     // Order matters: rate limit, then authenticate, then authorise.

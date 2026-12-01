@@ -58,6 +58,9 @@ export default function OverviewPage() {
   const { user, can } = useSession();
   const [counts, setCounts] = useState<Record<string, number | null>>({});
   const recent = useAdminData<EnquirySummary[]>('/admin/enquiries?limit=5');
+  const rate = useAdminData<{ rate: number | null; setAt: string | null; stale: boolean }>(
+    '/admin/settings/usd-rate',
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -90,6 +93,22 @@ export default function OverviewPage() {
           )
         }
       />
+
+      {/* CMS-008: naira prices disappear from the website when the rate is older than 7 days. */}
+      {rate.data?.stale && (
+        <Notice tone="warning">
+          {rate.data.rate
+            ? `The exchange rate was set ${dateTime(rate.data.setAt)}, more than 7 days ago, so the website shows US dollar prices only.`
+            : 'No exchange rate is set, so the website shows US dollar prices only.'}{' '}
+          {can('SUPER_ADMIN') ? (
+            <Link href="/admin/settings" className="text-link underline">
+              Set today&apos;s rate
+            </Link>
+          ) : (
+            'Ask a Super Admin to set today’s rate.'
+          )}
+        </Notice>
+      )}
 
       <ul className="grid grid-cols-2 gap-4 md:grid-cols-5">
         {COUNTS.map((count) => (

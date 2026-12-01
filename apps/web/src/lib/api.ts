@@ -1,10 +1,12 @@
 import 'server-only';
 import type {
   Category,
+  Faq,
   Make,
   MakeWithModels,
   PageMeta,
   PublicSettings,
+  Testimonial,
   VehicleCard,
   VehicleDetail,
 } from './types';
@@ -91,3 +93,8 @@ export const getMake = (slug: string) =>
 
 export const getSettings = () =>
   orFallback(async () => (await get<PublicSettings>('/settings/public')).data, null);
+
+export const getFaqs = () => orFallback(async () => (await get<Faq[]>('/faqs')).data, []);
+
+export const getTestimonials = () =>
+  orFallback(async () => (await get<Testimonial[]>('/testimonials')).data, []);

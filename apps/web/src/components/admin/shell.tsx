@@ -2,12 +2,15 @@
 
 import {
   Car,
+  CircleHelp,
   ExternalLink,
   FolderTree,
   Gauge,
   LogOut,
   Menu,
   MessageSquare,
+  Quote,
+  Settings,
   Tags,
   Users,
 } from 'lucide-react';
@@ -38,6 +41,9 @@ const NAV: { href: string; label: string; Icon: typeof Car; roles: Role[] }[] = 
     Icon: Tags,
     roles: ['SUPER_ADMIN', 'INVENTORY_MANAGER'],
   },
+  { href: '/admin/faqs', label: 'FAQs', Icon: CircleHelp, roles: ['SUPER_ADMIN'] },
+  { href: '/admin/testimonials', label: 'Testimonials', Icon: Quote, roles: ['SUPER_ADMIN'] },
+  { href: '/admin/settings', label: 'Settings', Icon: Settings, roles: ['SUPER_ADMIN'] },
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {

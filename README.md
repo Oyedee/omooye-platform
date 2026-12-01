@@ -40,26 +40,29 @@ pnpm --filter @omooye/api admin:create --email you@example.com --name "Your Name
 
 ## API so far
 
-| Endpoint                                                                                                               | Who                                                                            |
-| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `GET /health`, `GET /settings/public`                                                                                  | Public                                                                         |
-| `GET /vehicles` (filters, sort, pages), `/vehicles/featured`, `/recent`, `/sitemap`, `/similar/:id`, `/vehicles/:slug` | Public, not rate limited; VIN masked to its last 6 characters                  |
-| `POST /enquiries`                                                                                                      | Public; 5 a minute per visitor; `Idempotency-Key` header honoured for 24 hours |
-| `POST /analytics/events` (vehicle views, WhatsApp and phone clicks)                                                    | Public; 60 a minute per visitor; stores no IP address                          |
-| `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`                                                                | Login is public, limited to 5 tries a minute per email                         |
-| `POST /auth/forgot-password`, `POST /auth/reset-password`                                                              | Public; 30-minute, single-use links sent by email                              |
-| `GET /categories`, `GET /categories/:slug`, `GET /makes`, `GET /makes/:slug`, `GET /makes/:id/models`                  | Public                                                                         |
-| `GET /admin/vehicles`, `GET /admin/vehicles/:id`, `GET /admin/categories`, `GET /admin/makes`                          | Any administrator                                                              |
-| `POST /admin/vehicles`, `PATCH /admin/vehicles/:id`                                                                    | Super Admin, Inventory Manager                                                 |
-| `POST /admin/vehicles/:id/publish`, `unpublish`, `archive`, `restore`                                                  | Super Admin, Inventory Manager                                                 |
-| `PATCH /admin/vehicles/:id/status` (reserve, release, sell), `PATCH /admin/vehicles/:id/feature`                       | Super Admin, Inventory Manager; reversing a sale: Super Admin                  |
-| `POST /admin/media/signature`, `/admin/vehicles/:id/images` (attach, reorder, primary, delete)                         | Super Admin, Inventory Manager                                                 |
-| `POST`/`PATCH /admin/categories`, `/admin/makes`, `/admin/models`; `DELETE /admin/categories/:id`                      | Super Admin                                                                    |
-| `GET /admin/users`, `DELETE /admin/users/:id/sessions`                                                                 | Super Admin                                                                    |
-| `POST`/`GET /admin/enquiries`, `GET /admin/enquiries/:id`, `PATCH …/status`, `POST …/notes`, `PATCH …/follow-up`       | Any administrator; Sales Representatives see only enquiries assigned to them   |
-| `PATCH /admin/enquiries/:id/assign`                                                                                    | Super Admin                                                                    |
-| `GET /admin/customers`, `/admin/customers/:id`, `/admin/customers/:id/enquiries`                                       | Any administrator; Sales Representatives see their own customers               |
-| `GET /admin/customers/:id/export`, `POST /admin/customers/:id/anonymise`                                               | Super Admin; audit-logged                                                      |
+| Endpoint                                                                                                                                | Who                                                                            |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `GET /health`, `GET /settings/public`                                                                                                   | Public                                                                         |
+| `GET /vehicles` (filters, sort, pages), `/vehicles/featured`, `/recent`, `/sitemap`, `/similar/:id`, `/vehicles/:slug`                  | Public, not rate limited; VIN masked to its last 6 characters                  |
+| `POST /enquiries`                                                                                                                       | Public; 5 a minute per visitor; `Idempotency-Key` header honoured for 24 hours |
+| `POST /analytics/events` (vehicle views, WhatsApp and phone clicks)                                                                     | Public; 60 a minute per visitor; stores no IP address                          |
+| `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`                                                                                 | Login is public, limited to 5 tries a minute per email                         |
+| `POST /auth/forgot-password`, `POST /auth/reset-password`                                                                               | Public; 30-minute, single-use links sent by email                              |
+| `GET /categories`, `GET /categories/:slug`, `GET /makes`, `GET /makes/:slug`, `GET /makes/:id/models`                                   | Public                                                                         |
+| `GET /admin/vehicles`, `GET /admin/vehicles/:id`, `GET /admin/categories`, `GET /admin/makes`                                           | Any administrator                                                              |
+| `POST /admin/vehicles`, `PATCH /admin/vehicles/:id`                                                                                     | Super Admin, Inventory Manager                                                 |
+| `POST /admin/vehicles/:id/publish`, `unpublish`, `archive`, `restore`                                                                   | Super Admin, Inventory Manager                                                 |
+| `PATCH /admin/vehicles/:id/status` (reserve, release, sell), `PATCH /admin/vehicles/:id/feature`                                        | Super Admin, Inventory Manager; reversing a sale: Super Admin                  |
+| `POST /admin/media/signature`, `/admin/vehicles/:id/images` (attach, reorder, primary, delete)                                          | Super Admin, Inventory Manager                                                 |
+| `POST`/`PATCH /admin/categories`, `/admin/makes`, `/admin/models`; `DELETE /admin/categories/:id`                                       | Super Admin                                                                    |
+| `GET /admin/users`, `DELETE /admin/users/:id/sessions`                                                                                  | Super Admin                                                                    |
+| `POST`/`GET /admin/enquiries`, `GET /admin/enquiries/:id`, `PATCH …/status`, `POST …/notes`, `PATCH …/follow-up`                        | Any administrator; Sales Representatives see only enquiries assigned to them   |
+| `PATCH /admin/enquiries/:id/assign`                                                                                                     | Super Admin                                                                    |
+| `GET /admin/customers`, `/admin/customers/:id`, `/admin/customers/:id/enquiries`                                                        | Any administrator; Sales Representatives see their own customers               |
+| `GET /admin/customers/:id/export`, `POST /admin/customers/:id/anonymise`                                                                | Super Admin; audit-logged                                                      |
+| `GET /faqs`, `GET /testimonials`                                                                                                        | Public; published items only                                                   |
+| `GET`/`PATCH /admin/settings`, `GET /admin/settings/usd-rate/history`; FAQs and testimonials under `/admin/faqs`, `/admin/testimonials` | Super Admin; every change audit-logged                                         |
+| `GET /admin/settings/usd-rate`                                                                                                          | Any administrator (for the stale-rate warning)                                 |
 
 Sessions are HTTP-only cookies backed by `admin_sessions`, which stores only an HMAC of each token. State-changing requests from any origin other than `FRONTEND_URL` are refused. Errors always come back as `{ success: false, message, errors? }`.
 
@@ -71,7 +74,7 @@ Enquiries: phone numbers are stored in E.164 (Nigerian local numbers become +234
 
 `apps/web` renders the public site on the server: home, cars for sale with filters in the URL, category pages, vehicle pages with the Documents & price panel and an enquiry form, about, contact (with a general enquiry form), privacy policy, `sitemap.xml` and `robots.txt`. The browser sends enquiries and analytics events straight to the API, so rate limits see each visitor's own address. Pages cache API data for 60 seconds.
 
-- Prices are in USD. The naira equivalent appears only when `usd_rate` was set in the last 7 days; until the settings screen exists, set it in the `site_settings` table as `{ "rate": 1600, "setAt": "<ISO time>" }`.
+- Prices are in USD. The naira equivalent appears only when a Super Admin set the exchange rate (Dashboard → Settings) in the last 7 days. After that the dashboard shows a warning, and a daily job at 07:00 Lagos time emails the Super Admins once.
 - WhatsApp buttons (home, listing cards, vehicle and contact pages) appear once `whatsapp_number` is set; until then pages offer the phone number. Clicks are counted as analytics events, never as enquiries.
 - Sold cars keep their page with a Sold banner. After `sold_sitemap_days` (90) they leave the sitemap; after `sold_gone_days` (180) `src/proxy.ts` answers 410 Gone.
 - Page-weight budget (AM-08): `pnpm --filter @omooye/web check:page-weight <vehicle page URL>`. CI runs it against a seeded car.

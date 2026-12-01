@@ -1,11 +1,18 @@
-import { ArrowRight, MessageCircle, Phone, Search, Ship } from 'lucide-react';
+import { ArrowRight, MessageCircle, Phone, Search, Ship, Star } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ButtonLink, buttonClass } from '@/components/button';
 import { Pill, Section } from '@/components/brand-bits';
 import { TrackedLink } from '@/components/tracked-link';
 import { VehicleGrid } from '@/components/vehicle-card';
-import { getCategories, getFeatured, getMakes, getRecent, getSettings } from '@/lib/api';
+import {
+  getCategories,
+  getFeatured,
+  getMakes,
+  getRecent,
+  getSettings,
+  getTestimonials,
+} from '@/lib/api';
 import { brand } from '@/lib/brand';
 import { contactFrom, whatsappLink } from '@/lib/site';
 
@@ -13,13 +20,15 @@ export const revalidate = 60;
 
 /** WEB-002 / FR-001. Testimonials join this page with the content-management epic. */
 export default async function HomePage() {
-  const [featured, recent, categories, makes, settings] = await Promise.all([
+  const [featured, recent, categories, makes, settings, testimonials] = await Promise.all([
     getFeatured(),
     getRecent(),
     getCategories(),
     getMakes(),
     getSettings(),
+    getTestimonials(),
   ]);
+  const hero = settings?.homepageHero ?? null;
   const contact = contactFrom(settings);
   const recentOnly = recent.filter((v) => !featured.some((f) => f.id === v.id)).slice(0, 6);
   const withStock = categories.filter((c) => c.vehicleCount > 0);
@@ -31,13 +40,17 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:grid-cols-[3fr_2fr] md:px-6 md:py-16">
           <div className="flex flex-col gap-6">
             <Pill>{brand.descriptor}</Pill>
+            {/* CMS-002: the hero can be edited in the dashboard; these are the defaults. */}
             <h1 className="font-display text-display-lg text-heat uppercase md:text-display-xl">
-              Cars from the USA, delivered to Nigeria
+              {hero?.headline ?? 'Cars from the USA, delivered to Nigeria'}
             </h1>
-            <p className="max-w-prose text-body-lg">
-              We buy at Copart, IAA and Manheim and ship from Fontana, California to Nigeria. Prices
-              are in US dollars, with the naira equivalent beside them.
-            </p>
+            {(hero ? hero.subheadline : true) && (
+              <p className="max-w-prose text-body-lg">
+                {hero
+                  ? hero.subheadline
+                  : 'We buy at Copart, IAA and Manheim and ship from Fontana, California to Nigeria. Prices are in US dollars, with the naira equivalent beside them.'}
+              </p>
+            )}
             <form
               action="/vehicles"
               method="get"
@@ -133,6 +146,34 @@ export default async function HomePage() {
                 >
                   {make.name} <span className="text-ink-muted">({make.vehicleCount})</span>
                 </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {/* CMS-003: published testimonials */}
+      {testimonials.length > 0 && (
+        <Section kicker="Customers" title="What buyers say" tone="sky">
+          <ul className="grid gap-6 md:grid-cols-3">
+            {testimonials.slice(0, 6).map((t) => (
+              <li key={t.id}>
+                <figure className="flex h-full flex-col gap-3 rounded-lg bg-surface-raised p-6 shadow-card">
+                  {t.rating && (
+                    <p
+                      className="flex gap-0.5 text-brand-orange"
+                      aria-label={`${t.rating} out of 5 stars`}
+                    >
+                      {Array.from({ length: t.rating }, (_, i) => (
+                        <Star key={i} aria-hidden size={16} fill="currentColor" />
+                      ))}
+                    </p>
+                  )}
+                  <blockquote className="flex-1 text-body">&ldquo;{t.content}&rdquo;</blockquote>
+                  <figcaption className="font-ui text-label font-semibold">
+                    {t.customerName}
+                  </figcaption>
+                </figure>
               </li>
             ))}
           </ul>
