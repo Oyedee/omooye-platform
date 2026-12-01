@@ -40,14 +40,23 @@ pnpm --filter @omooye/api admin:create --email you@example.com --name "Your Name
 
 ## API so far
 
-| Endpoint                                                | Who                                                    |
-| ------------------------------------------------------- | ------------------------------------------------------ |
-| `GET /health`                                           | Public                                                 |
-| `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | Login is public, limited to 5 tries a minute per email |
-| `GET /admin/vehicles`, `GET /admin/vehicles/:id`        | Any administrator                                      |
-| `POST /admin/vehicles`, `PATCH /admin/vehicles/:id`     | Super Admin, Inventory Manager                         |
+| Endpoint                                                                                              | Who                                                           |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `GET /health`                                                                                         | Public                                                        |
+| `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`                                               | Login is public, limited to 5 tries a minute per email        |
+| `POST /auth/forgot-password`, `POST /auth/reset-password`                                             | Public; 30-minute, single-use links sent by email             |
+| `GET /categories`, `GET /categories/:slug`, `GET /makes`, `GET /makes/:slug`, `GET /makes/:id/models` | Public                                                        |
+| `GET /admin/vehicles`, `GET /admin/vehicles/:id`, `GET /admin/categories`, `GET /admin/makes`         | Any administrator                                             |
+| `POST /admin/vehicles`, `PATCH /admin/vehicles/:id`                                                   | Super Admin, Inventory Manager                                |
+| `POST /admin/vehicles/:id/publish`, `unpublish`, `archive`, `restore`                                 | Super Admin, Inventory Manager                                |
+| `PATCH /admin/vehicles/:id/status` (reserve, release, sell), `PATCH /admin/vehicles/:id/feature`      | Super Admin, Inventory Manager; reversing a sale: Super Admin |
+| `POST /admin/media/signature`, `/admin/vehicles/:id/images` (attach, reorder, primary, delete)        | Super Admin, Inventory Manager                                |
+| `POST`/`PATCH /admin/categories`, `/admin/makes`, `/admin/models`; `DELETE /admin/categories/:id`     | Super Admin                                                   |
+| `DELETE /admin/users/:id/sessions`                                                                    | Super Admin                                                   |
 
 Sessions are HTTP-only cookies backed by `admin_sessions`, which stores only an HMAC of each token. State-changing requests from any origin other than `FRONTEND_URL` are refused. Errors always come back as `{ success: false, message, errors? }`.
+
+Images upload from the browser straight to Cloudinary with a signature from the API, which then checks each file with Cloudinary before attaching it. Without the `CLOUDINARY_*` settings the upload endpoints answer 503. Without `RESEND_API_KEY`, emails (password resets, ended reservations) aren't sent; the API logs only their subject. A job every 15 minutes returns expired reservations to available and emails the Inventory Managers.
 
 ## Everyday commands
 

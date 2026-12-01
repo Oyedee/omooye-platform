@@ -1,8 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service.js';
-import type { SessionUser } from '../auth/auth.types.js';
+import type { Actor } from '../common/actor.js';
 import type { FieldError } from '../common/http/api-response.js';
-import { validationFailed } from '../common/http/errors.js';
+import { conflict, notFound, validationFailed } from '../common/http/errors.js';
 import { ListingStatus, type Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateVehicleDto } from './dto/create-vehicle.dto.js';
@@ -10,11 +10,6 @@ import type { ListVehiclesQuery } from './dto/list-vehicles.query.js';
 import type { UpdateVehicleDto } from './dto/update-vehicle.dto.js';
 import { buildVehicleSlug } from './vehicle-identifiers.js';
 import { VehiclesRepository } from './vehicles.repository.js';
-
-interface Actor {
-  user: SessionUser;
-  ipAddress?: string;
-}
 
 type VehicleFields = Omit<CreateVehicleDto, 'price' | 'mileage'>;
 
@@ -67,10 +62,13 @@ export class VehiclesService {
   async update(id: string, dto: UpdateVehicleDto, actor: Actor) {
     const existing = await this.getOrThrow(id);
     if (existing.listingStatus === ListingStatus.ARCHIVED) {
-      throw new ConflictException({
-        success: false,
-        message: 'Restore this vehicle before editing it',
-      });
+      throw conflict('Restore this vehicle before editing it');
+    }
+    // BR-016: a published vehicle can't lose its VIN.
+    if (existing.listingStatus === ListingStatus.PUBLISHED && 'vin' in dto && !dto.vin) {
+      throw validationFailed([
+        { field: 'vin', message: 'A published vehicle needs a VIN or chassis number' },
+      ]);
     }
 
     if (dto.makeId || dto.modelId || dto.categoryId) {
@@ -108,7 +106,7 @@ export class VehiclesService {
   async getOrThrow(id: string) {
     const vehicle = await this.vehicles.findById(id);
     if (!vehicle) {
-      throw new NotFoundException({ success: false, message: 'Vehicle not found' });
+      throw notFound('Vehicle not found');
     }
     return vehicle;
   }
@@ -130,7 +128,7 @@ export class VehiclesService {
   }
 
   /** BR-008, BR-009, BR-021: make, model and category exist, are active, and the model fits the make. */
-  private async checkCatalogue(ids: { makeId: string; modelId: string; categoryId: string }) {
+  async checkCatalogue(ids: { makeId: string; modelId: string; categoryId: string }) {
     const { make, model, category } = await this.vehicles.findCatalogue(ids);
     const errors: FieldError[] = [];
     if (!make?.isActive) errors.push({ field: 'makeId', message: 'Make not found' });

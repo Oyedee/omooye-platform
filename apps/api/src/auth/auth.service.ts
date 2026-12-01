@@ -1,4 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { AuditService } from '../audit/audit.service.js';
+import type { Actor } from '../common/actor.js';
+import { notFound } from '../common/http/errors.js';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../config/env.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -25,6 +28,7 @@ export class AuthService {
 
   constructor(
     private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
     config: ConfigService<Env, true>,
   ) {
     this.secret = config.get('SESSION_SECRET', { infer: true });
@@ -103,6 +107,34 @@ export class AuthService {
     await this.prisma.adminSession.updateMany({
       where: { tokenHash, revokedAt: null },
       data: { revokedAt: new Date() },
+    });
+  }
+
+  /**
+   * AUTH-009: ends every session a user has, for example after a lost laptop. Deactivating a
+   * user should call this too; until then an inactive user's sessions already stop working.
+   */
+  async revokeAllSessions(userId: string, actor: Actor): Promise<number> {
+    const target = await this.prisma.adminUser.findUnique({
+      where: { id: userId },
+      select: { id: true, email: true },
+    });
+    if (!target) throw notFound('Administrator not found');
+
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.adminSession.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      await this.audit.record(tx, {
+        userId: actor.user.id,
+        action: 'admin.sessions_revoked',
+        entityType: 'AdminUser',
+        entityId: userId,
+        metadata: { email: target.email, sessionsRevoked: count },
+        ipAddress: actor.ipAddress,
+      });
+      return count;
     });
   }
 }
