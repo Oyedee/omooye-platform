@@ -1,0 +1,310 @@
+import { Check, FileText, MessageCircle, Phone } from 'lucide-react';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { cache } from 'react';
+import { ButtonLink } from '@/components/button';
+import { Gallery } from '@/components/gallery';
+import { JsonLd } from '@/components/json-ld';
+import { Price } from '@/components/price';
+import { StatusBadge } from '@/components/status-badge';
+import { VehicleGrid } from '@/components/vehicle-card';
+import { ApiError, getSettings, getSimilar, getVehicle } from '@/lib/api';
+import { brand } from '@/lib/brand';
+import {
+  conditionLabel,
+  customsLabel,
+  formatDate,
+  formatMileage,
+  formatNgn,
+  formatUsd,
+  priceIncludesLabel,
+  registrationLabel,
+  titleCase,
+} from '@/lib/format';
+import { contactFrom, SITE_URL, vehicleWhatsappText, whatsappLink } from '@/lib/site';
+import type { VehicleDetail } from '@/lib/types';
+
+export const revalidate = 60;
+
+/** Archived, draft and unknown slugs are 404 (the proxy turns long-sold ones into 410). */
+const loadVehicle = cache(async (slug: string) => {
+  try {
+    return await getVehicle(slug);
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 404 || error.status === 410)) notFound();
+    throw error;
+  }
+});
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const v = await loadVehicle((await params).slug);
+  const sold = v.availabilityStatus === 'SOLD';
+  const title = `${v.title}${sold ? ' (sold)' : ''} · ${formatUsd(v.price)}`;
+  const description = `${v.title}, ${conditionLabel[v.condition].toLowerCase()}, ${
+    formatMileage(v) ?? 'mileage on request'
+  }. ${customsLabel[v.customsStatus]}. Stock ${v.stockNumber}.`;
+  const image = v.images[0]?.url.replace(
+    '/image/upload/',
+    '/image/upload/f_jpg,q_auto,c_fill,w_1200,h_630/',
+  );
+  return {
+    title,
+    description,
+    alternates: { canonical: `/vehicles/${v.slug}` },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      images: image ? [{ url: image, width: 1200, height: 630 }] : undefined,
+    },
+  };
+}
+
+/** WEB-014 / AM-06: schema.org Car with a USD Offer and its availability. */
+function structuredData(v: VehicleDetail) {
+  const availability = {
+    AVAILABLE: 'https://schema.org/InStock',
+    RESERVED: 'https://schema.org/LimitedAvailability',
+    SOLD: 'https://schema.org/SoldOut',
+  }[v.availabilityStatus];
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Car',
+    name: v.title,
+    sku: v.stockNumber,
+    url: `${SITE_URL}/vehicles/${v.slug}`,
+    description: v.description,
+    image: v.images.map((image) => image.url),
+    brand: { '@type': 'Brand', name: v.make.name },
+    model: v.model.name,
+    vehicleModelDate: String(v.year),
+    itemCondition:
+      v.condition === 'BRAND_NEW'
+        ? 'https://schema.org/NewCondition'
+        : 'https://schema.org/UsedCondition',
+    ...(v.mileage !== null && {
+      mileageFromOdometer: {
+        '@type': 'QuantitativeValue',
+        value: v.mileage,
+        unitCode: v.mileageUnit === 'MI' ? 'SMI' : 'KMT',
+      },
+    }),
+    ...(v.transmission && { vehicleTransmission: titleCase(v.transmission) }),
+    ...(v.fuelType && { fuelType: titleCase(v.fuelType) }),
+    ...(v.exteriorColor && { color: v.exteriorColor }),
+    offers: {
+      '@type': 'Offer',
+      price: v.price,
+      priceCurrency: 'USD',
+      availability,
+      url: `${SITE_URL}/vehicles/${v.slug}`,
+      seller: { '@type': 'AutoDealer', name: brand.name },
+    },
+  };
+}
+
+function Facts({ rows }: { rows: [string, string | null][] }) {
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-body">
+      {rows
+        .filter(([, value]) => value)
+        .map(([label, value]) => (
+          <div key={label} className="contents">
+            <dt className="text-ink-muted">{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+    </dl>
+  );
+}
+
+export default async function VehiclePage({ params }: { params: Promise<{ slug: string }> }) {
+  const v = await loadVehicle((await params).slug);
+  const [similar, settings] = await Promise.all([getSimilar(v.id), getSettings()]);
+  const contact = contactFrom(settings);
+  const sold = v.availabilityStatus === 'SOLD';
+
+  const similarSection = similar.length > 0 && (
+    <section className="flex flex-col gap-6">
+      <h2 className="font-display text-headline">
+        {sold ? 'Cars like this one, for sale now' : 'Similar cars'}
+      </h2>
+      <VehicleGrid vehicles={similar} />
+    </section>
+  );
+
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4 py-8 md:px-6">
+      <JsonLd data={structuredData(v)} />
+
+      {sold && (
+        <div className="flex flex-col gap-2 rounded-lg border-2 border-danger p-6">
+          <p className="font-display text-headline text-danger">
+            Sold{v.soldAt ? ` on ${formatDate(v.soldAt)}` : ''}
+          </p>
+          <p className="text-body">
+            This {v.title} has found its owner.{' '}
+            {similar.length > 0 ? (
+              'Here are cars like it that you can buy today.'
+            ) : (
+              <Link href="/vehicles" className="text-link underline">
+                See the cars we have for sale today.
+              </Link>
+            )}
+          </p>
+        </div>
+      )}
+      {sold && similarSection}
+
+      <nav aria-label="Breadcrumb" className="text-body-sm text-ink-muted">
+        <Link href="/vehicles" className="underline">
+          Cars for sale
+        </Link>
+        {' / '}
+        <Link href={`/categories/${v.category.slug}`} className="underline">
+          {v.category.name}
+        </Link>
+        {' / '}
+        <span aria-current="page">{v.title}</span>
+      </nav>
+
+      <div className="grid gap-10 lg:grid-cols-[3fr_2fr]">
+        <Gallery photos={v.images} videoUrl={v.videoUrl} title={v.title} />
+
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <StatusBadge status={v.availabilityStatus} />
+            <h1 className="font-display text-display-lg">{v.title}</h1>
+            <p className="font-mono text-body-sm text-ink-muted">Stock {v.stockNumber}</p>
+          </div>
+
+          <Price {...v} size="page" />
+
+          {!sold && (
+            <div className="flex flex-col gap-3">
+              {contact.whatsappDigits ? (
+                <>
+                  <ButtonLink
+                    href={whatsappLink(
+                      contact.whatsappDigits,
+                      vehicleWhatsappText(v, formatUsd, formatNgn),
+                    )}
+                    size="lg"
+                    icon={<MessageCircle aria-hidden size={20} />}
+                  >
+                    Ask about this car on WhatsApp
+                  </ButtonLink>
+                  <ButtonLink
+                    href={contact.phoneHref}
+                    variant="outline"
+                    icon={<Phone aria-hidden size={18} />}
+                  >
+                    Call {contact.phoneDisplay}
+                  </ButtonLink>
+                </>
+              ) : (
+                <ButtonLink
+                  href={contact.phoneHref}
+                  size="lg"
+                  icon={<Phone aria-hidden size={20} />}
+                >
+                  Call {contact.phoneDisplay}
+                </ButtonLink>
+              )}
+              <p className="text-body-sm text-ink-muted">
+                Quote stock number <span className="font-mono">{v.stockNumber}</span> when you get
+                in touch.
+              </p>
+            </div>
+          )}
+
+          {/* WEB-013 / AM-01: the Documents & price panel */}
+          <section
+            aria-labelledby="documents"
+            className="flex flex-col gap-4 rounded-lg bg-surface-sky p-6"
+          >
+            <h2 id="documents" className="flex items-center gap-2 text-title">
+              <FileText aria-hidden size={20} />
+              Documents and price
+            </h2>
+            <Facts
+              rows={[
+                ['VIN / chassis', v.vinLast6 ? `…${v.vinLast6}` : 'On request'],
+                ['Customs duty', customsLabel[v.customsStatus]],
+                ['Registration', registrationLabel[v.registrationStatus]],
+                ['Plate numbers', v.platesIncluded ? 'Included' : 'Not included'],
+              ]}
+            />
+            <div className="flex flex-col gap-2">
+              <p className="text-body-sm text-ink-muted">The price includes</p>
+              {v.priceIncludes.length > 0 ? (
+                <ul className="flex flex-col gap-1">
+                  {v.priceIncludes.map((item) => (
+                    <li key={item} className="flex items-center gap-2 text-body">
+                      <Check aria-hidden size={18} className="text-success" />
+                      {priceIncludesLabel[item] ?? titleCase(item)}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-body">
+                  The car only. Ask us about duty, registration and delivery.
+                </p>
+              )}
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div className="grid gap-10 lg:grid-cols-[3fr_2fr]">
+        <section className="flex flex-col gap-4">
+          <h2 className="font-display text-headline">About this car</h2>
+          <p className="max-w-prose text-body-lg whitespace-pre-line">{v.description}</p>
+          {v.features.length > 0 && (
+            <>
+              <h3 className="text-title">Features</h3>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {v.features.map((feature) => (
+                  <li key={feature} className="flex items-center gap-2 text-body">
+                    <Check aria-hidden size={18} className="text-success" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+        <section className="flex flex-col gap-4">
+          <h2 className="font-display text-headline">Specifications</h2>
+          <Facts
+            rows={[
+              ['Make', v.make.name],
+              ['Model', v.model.name],
+              ['Year', String(v.year)],
+              ['Condition', conditionLabel[v.condition]],
+              ['Mileage', formatMileage(v)],
+              ['Transmission', titleCase(v.transmission)],
+              ['Fuel', titleCase(v.fuelType)],
+              ['Exterior colour', v.exteriorColor],
+              ['Interior colour', v.interiorColor],
+              ...Object.entries(v.specifications).map(
+                ([key, value]) =>
+                  [titleCase(key.replace(/([a-z])([A-Z])/g, '$1 $2')) ?? key, String(value)] as [
+                    string,
+                    string,
+                  ],
+              ),
+            ]}
+          />
+        </section>
+      </div>
+
+      {!sold && similarSection}
+    </div>
+  );
+}
