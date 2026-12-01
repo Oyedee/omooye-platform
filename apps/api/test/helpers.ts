@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { getStorageToken, type ThrottlerStorageService } from '@nestjs/throttler';
 import { AppModule } from '../src/app.module.js';
 import { AuthService } from '../src/auth/auth.service.js';
 import { hashPassword } from '../src/auth/password.js';
@@ -85,6 +86,7 @@ const TABLES = [
 export async function resetDatabase(prisma: PrismaService) {
   await prisma.$executeRawUnsafe(`TRUNCATE TABLE ${TABLES.join(', ')} CASCADE`);
   await prisma.$executeRawUnsafe(`ALTER SEQUENCE vehicle_stock_number_seq RESTART WITH 1`);
+  await prisma.$executeRawUnsafe(`ALTER SEQUENCE enquiry_reference_seq RESTART WITH 1`);
 }
 
 export async function seedCatalogue(prisma: PrismaService) {
@@ -171,4 +173,14 @@ export async function createVehicle(
     });
   }
   return vehicle;
+}
+
+/**
+ * Clears every rate-limit counter, so suites can call limited endpoints more than a few times.
+ * The in-memory store keeps hit timestamps in a second, private map; both must go.
+ */
+export function resetRateLimits(app: INestApplication) {
+  const storage = app.get<ThrottlerStorageService>(getStorageToken());
+  storage.storage.clear();
+  (storage as unknown as { hitExpirations?: Map<string, unknown> }).hitExpirations?.clear();
 }

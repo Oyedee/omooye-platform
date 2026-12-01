@@ -1,15 +1,17 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import type { Metadata } from 'next';
-import { ButtonLink } from '@/components/button';
+import { buttonClass } from '@/components/button';
+import { EnquiryForm } from '@/components/enquiry-form';
+import { TrackedLink } from '@/components/tracked-link';
 import { getSettings } from '@/lib/api';
-import { contactFrom, mapsLink, whatsappLink } from '@/lib/site';
+import { contactFrom, mapsLink, PRIVACY_POLICY_VERSION, whatsappLink } from '@/lib/site';
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Contact us',
   description:
-    'Call, WhatsApp or visit OMO-OYE Enterprise at 16405 Valencia Ave, Fontana, California.',
+    'Call, WhatsApp, write to or visit OMO-OYE Enterprise at 16405 Valencia Ave, Fontana, California.',
   alternates: { canonical: '/contact' },
 };
 
@@ -21,7 +23,7 @@ function hoursRows(value: unknown): [string, string][] {
   );
 }
 
-/** WEB-012. The enquiry form arrives with the enquiries epic. */
+/** WEB-012, ENQ-011: contact details and a general enquiry form. */
 export default async function ContactPage() {
   const settings = await getSettings();
   const contact = contactFrom(settings);
@@ -38,9 +40,14 @@ export default async function ContactPage() {
       <ul className="flex flex-col gap-5">
         <li className={item}>
           <Phone aria-hidden className="mt-1 shrink-0 text-link" />
-          <a href={contact.phoneHref} className="underline">
+          <TrackedLink
+            href={contact.phoneHref}
+            event="PHONE_CLICK"
+            placement="CONTACT"
+            className="underline"
+          >
             {contact.phoneDisplay}
-          </a>
+          </TrackedLink>
         </li>
         <li className={item}>
           <MapPin aria-hidden className="mt-1 shrink-0 text-link" />
@@ -72,19 +79,39 @@ export default async function ContactPage() {
       </ul>
       <div className="flex flex-wrap gap-3">
         {contact.whatsappDigits ? (
-          <ButtonLink
+          <TrackedLink
             href={whatsappLink(contact.whatsappDigits, 'Hello OMO-OYE, I have a question.')}
-            size="lg"
-            icon={<MessageCircle aria-hidden size={20} />}
+            event="WHATSAPP_CLICK"
+            placement="CONTACT"
+            className={buttonClass('primary', 'lg')}
           >
+            <MessageCircle aria-hidden size={20} />
             Send us a WhatsApp
-          </ButtonLink>
+          </TrackedLink>
         ) : (
-          <ButtonLink href={contact.phoneHref} size="lg" icon={<Phone aria-hidden size={20} />}>
+          <TrackedLink
+            href={contact.phoneHref}
+            event="PHONE_CLICK"
+            placement="CONTACT"
+            className={buttonClass('primary', 'lg')}
+          >
+            <Phone aria-hidden size={20} />
             Call now
-          </ButtonLink>
+          </TrackedLink>
         )}
       </div>
+
+      <section
+        aria-labelledby="write-to-us"
+        className="flex flex-col gap-4 border-t border-border pt-8"
+      >
+        <h2 id="write-to-us" className="font-display text-headline">
+          Or write to us
+        </h2>
+        <EnquiryForm
+          privacyPolicyVersion={settings?.privacyPolicyVersion ?? PRIVACY_POLICY_VERSION}
+        />
+      </section>
     </div>
   );
 }

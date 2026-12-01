@@ -1,6 +1,7 @@
 import { SearchX, SlidersHorizontal } from 'lucide-react';
 import Link from 'next/link';
-import { ApiError, getMake, getMakes, getVehicles } from '@/lib/api';
+import { ApiError, getMake, getMakes, getSettings, getVehicles } from '@/lib/api';
+import { contactFrom } from '@/lib/site';
 import { formatNumber } from '@/lib/format';
 import type { Category } from '@/lib/types';
 import { buttonClass } from './button';
@@ -145,7 +146,7 @@ export async function Inventory({
   // `query` is what the visitor chose (and what links keep); the API also gets the fixed category.
   const query = toQuery(params);
   const current = Object.fromEntries(query.entries());
-  const [result, makes, make] = await Promise.all([
+  const [result, makes, make, settings] = await Promise.all([
     getVehicles(toQuery(params, category ? { category: category.slug } : {})).catch((error) => {
       // A hand-edited URL with an impossible filter shows "no results", not an error page.
       if (error instanceof ApiError && error.status === 422) return null;
@@ -153,7 +154,9 @@ export async function Inventory({
     }),
     getMakes(),
     current.make ? getMake(current.make) : Promise.resolve(null),
+    getSettings(),
   ]);
+  const { whatsappDigits } = contactFrom(settings);
   const vehicles = result?.vehicles ?? [];
   const meta = result?.meta ?? { page: 1, limit: 12, total: 0, totalPages: 0 };
   const filtered = [...query.keys()].some((key) => !['page', 'sort'].includes(key));
@@ -249,7 +252,11 @@ export async function Inventory({
           {filtered ? ' match your search' : ' for sale'}
         </p>
         {vehicles.length > 0 ? (
-          <VehicleGrid vehicles={vehicles} priorityCount={meta.page === 1 ? 3 : 0} />
+          <VehicleGrid
+            vehicles={vehicles}
+            priorityCount={meta.page === 1 ? 3 : 0}
+            whatsappDigits={whatsappDigits}
+          />
         ) : (
           <div className="flex flex-col items-start gap-3 rounded-lg bg-surface-sky p-8">
             <SearchX aria-hidden size={28} className="text-ink-muted" />

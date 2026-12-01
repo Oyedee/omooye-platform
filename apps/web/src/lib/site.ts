@@ -50,3 +50,9 @@ export function vehicleWhatsappText(
 
 export const mapsLink = (address: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+
+/**
+ * The privacy policy version on /privacy. Keep it equal to the `privacy_policy_version`
+ * setting: each website enquiry stores the version its visitor agreed to (AM-07).
+ */
+export const PRIVACY_POLICY_VERSION = '2026-12-01';

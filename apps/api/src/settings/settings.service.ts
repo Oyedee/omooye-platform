@@ -2,6 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { freshRate, type UsdRate } from './pricing.js';
 
+/** The version of the privacy policy page on the website (apps/web/src/app/(public)/privacy). */
+export const PRIVACY_POLICY_VERSION = '2026-12-01';
+
 /** Defaults for settings the seed or an admin may not have set yet. */
 const DEFAULTS = { sold_sitemap_days: 90, sold_gone_days: 180 } as const;
 
@@ -18,6 +21,22 @@ export class SettingsService {
   async usdRate(): Promise<UsdRate | null> {
     const row = await this.prisma.siteSetting.findUnique({ where: { key: 'usd_rate' } });
     return freshRate(row?.value);
+  }
+
+  /** AM-07: the privacy policy version stored with each website enquiry's consent. */
+  async privacyPolicyVersion(): Promise<string> {
+    const row = await this.prisma.siteSetting.findUnique({
+      where: { key: 'privacy_policy_version' },
+    });
+    return typeof row?.value === 'string' ? row.value : PRIVACY_POLICY_VERSION;
+  }
+
+  /** AM-07: months of inactivity before a customer is anonymised. */
+  async retentionMonths(): Promise<number> {
+    const row = await this.prisma.siteSetting.findUnique({
+      where: { key: 'customer_retention_months' },
+    });
+    return typeof row?.value === 'number' && row.value > 0 ? row.value : 24;
   }
 
   /** AM-06: days after a sale that a vehicle stays in the sitemap, and until its page is gone. */
