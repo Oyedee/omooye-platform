@@ -63,6 +63,8 @@ pnpm --filter @omooye/api admin:create --email you@example.com --name "Your Name
 | `GET /faqs`, `GET /testimonials`                                                                                                        | Public; published items only                                                   |
 | `GET`/`PATCH /admin/settings`, `GET /admin/settings/usd-rate/history`; FAQs and testimonials under `/admin/faqs`, `/admin/testimonials` | Super Admin; every change audit-logged                                         |
 | `GET /admin/settings/usd-rate`                                                                                                          | Any administrator (for the stale-rate warning)                                 |
+| `GET /admin/analytics/overview`, `/enquiries`, `/sources` (`?from=YYYY-MM-DD&to=YYYY-MM-DD`, 30 days by default)                        | Super Admin                                                                    |
+| `GET /admin/analytics/inventory`, `/popular-vehicles`                                                                                   | Super Admin, Inventory Manager                                                 |
 
 Sessions are HTTP-only cookies backed by `admin_sessions`, which stores only an HMAC of each token. State-changing requests from any origin other than `FRONTEND_URL` are refused. Errors always come back as `{ success: false, message, errors? }`.
 

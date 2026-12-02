@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, HttpStatus, Injectable, Module, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Injectable, Post } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 import { IsEnum, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
@@ -89,6 +89,3 @@ export class AnalyticsController {
     await this.analytics.record(body);
   }
 }
-
-@Module({ controllers: [AnalyticsController], providers: [AnalyticsService] })
-export class AnalyticsModule {}
