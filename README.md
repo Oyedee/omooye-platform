@@ -96,14 +96,18 @@ Photo uploads need the Cloudinary settings in `apps/api/.env`. The password-rese
 
 ## Everyday commands
 
-| Command                                      | What it does                                                               |
-| -------------------------------------------- | -------------------------------------------------------------------------- |
-| `pnpm dev`                                   | Run web and API in watch mode                                              |
-| `pnpm build`                                 | Production build of every app                                              |
-| `pnpm lint` / `pnpm typecheck` / `pnpm test` | Checks, as CI runs them                                                    |
-| `pnpm format`                                | Format with Prettier                                                       |
-| `pnpm db:migrate`                            | Create and apply a migration after editing `apps/api/prisma/schema.prisma` |
-| `pnpm db:studio`                             | Browse the database                                                        |
+| Command                                        | What it does                                                                                     |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `pnpm dev`                                     | Run web and API in watch mode                                                                    |
+| `pnpm build`                                   | Production build of every app                                                                    |
+| `pnpm lint` / `pnpm typecheck` / `pnpm test`   | Checks, as CI runs them                                                                          |
+| `pnpm test:e2e`                                | Browser tests (Playwright) against the built apps; run `pnpm build` first and stop local servers |
+| `pnpm --filter @omooye/e2e load-test [apiUrl]` | Short load test of the public API                                                                |
+| `pnpm format`                                  | Format with Prettier                                                                             |
+| `pnpm db:migrate`                              | Create and apply a migration after editing `apps/api/prisma/schema.prisma`                       |
+| `pnpm db:studio`                               | Browse the database                                                                              |
+
+API tests use the `omooye_test` database. Website tests (`apps/web`, Vitest and Testing Library) need no database. Browser tests (`apps/e2e`) recreate `omooye_e2e` on every run and need Playwright's Chromium once: `pnpm --filter @omooye/e2e exec playwright install chromium`.
 
 API tests use the `omooye_test` database. Point `DATABASE_URL` at it, or rely on the default `postgresql://localhost:5432/omooye_test`, and run `pnpm db:deploy` against it once.
 
@@ -118,3 +122,9 @@ API tests use the `omooye_test` database. Point `DATABASE_URL` at it, or rely on
 Colours, type scale, radii and shadows in `apps/web/src/styles/tokens.css` and `globals.css` come from the OMO-OYE Enterprise design system. Logos in `apps/web/public/brand` come from `Brand Design System/Emblem/logo-primary`.
 
 The brand typeface, Ogaranya, is not in this repository: its licence forbids redistributing or making the font files downloadable. Rubik stands in. Font files are git-ignored.
+
+## Deployment and security
+
+- [docs/deployment.md](docs/deployment.md): putting staging and production online with Vercel, Render (`render.yaml`) and Neon, backups and rollbacks.
+- [docs/security-review.md](docs/security-review.md): what was checked, what was fixed and what is accepted for now.
+- Errors go to Sentry when `SENTRY_DSN` (API) and `NEXT_PUBLIC_SENTRY_DSN` (website) are set. No personal data is sent.

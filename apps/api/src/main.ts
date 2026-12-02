@@ -1,3 +1,5 @@
+// Must come first so Sentry can instrument the modules loaded after it.
+import './instrument.js';
 import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';

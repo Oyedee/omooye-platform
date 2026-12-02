@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
+import * as Sentry from '@sentry/node';
 import type { Response } from 'express';
 import { Prisma } from '../../generated/prisma/client.js';
 
@@ -47,6 +48,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
       return;
     }
 
+    // Only unexpected failures reach Sentry; 4xx answers are the API working as designed.
+    Sentry.captureException(exception);
     this.logger.error(exception instanceof Error ? exception.stack : exception);
     response
       .status(HttpStatus.INTERNAL_SERVER_ERROR)

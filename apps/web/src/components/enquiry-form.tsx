@@ -27,6 +27,17 @@ const TIMES = [
   ['EVENING', 'Evening'],
 ] as const;
 
+/** Fields with their own error text on the form. */
+const FORM_FIELDS = [
+  'fullName',
+  'phone',
+  'email',
+  'enquiryType',
+  'message',
+  'preferredDate',
+  'consent',
+];
+
 const newKey = () => crypto.randomUUID();
 const today = () => localDate();
 
@@ -127,7 +138,17 @@ export function EnquiryForm({
       return;
     }
     setErrors(result.errors);
-    setMessage(result.errors.length ? 'Please check the highlighted fields.' : result.message);
+    // Errors about things with no box on the form (the car, for one) go in the message itself.
+    const unplaced = result.errors
+      .filter((e) => !FORM_FIELDS.includes(e.field))
+      .map((e) => e.message);
+    setMessage(
+      unplaced.length
+        ? unplaced.join(' ')
+        : result.errors.length
+          ? 'Please check the highlighted fields.'
+          : result.message,
+    );
     requestAnimationFrame(() => summaryRef.current?.focus());
   }
 

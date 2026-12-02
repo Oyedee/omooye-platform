@@ -1,0 +1,18 @@
+{
+  "name": "@omooye/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:e2e": "node scripts/prepare-db.mjs && playwright test",
+    "typecheck": "tsc --noEmit",
+    "load-test": "node scripts/load-test.mjs"
+  },
+  "devDependencies": {
+    "@omooye/tsconfig": "workspace:*",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
+    "autocannon": "^9.0.0",
+    "typescript": "~6.0.3"
+  }
+}
