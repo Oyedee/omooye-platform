@@ -89,10 +89,24 @@ export interface PublicSettings {
   whatsappNumber: string | null;
   email: string | null;
   address: string | null;
-  businessHours: unknown;
-  socialLinks: unknown;
-  homepageHero: unknown;
+  businessHours: { label: string; hours: string }[];
+  socialLinks: Partial<Record<'facebook' | 'instagram' | 'tiktok' | 'youtube' | 'x', string>>;
+  homepageHero: { headline: string; subheadline?: string } | null;
+  aboutText: string | null;
   currency: 'USD';
   usdRate: { rate: number; setAt: string } | null;
   privacyPolicyVersion: string | null;
+}
+
+export interface Faq {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export interface Testimonial {
+  id: string;
+  customerName: string;
+  content: string;
+  rating: number | null;
 }

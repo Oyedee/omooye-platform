@@ -8,7 +8,7 @@ export const PRIVACY_POLICY_VERSION = '2026-12-01';
 /** Defaults for settings the seed or an admin may not have set yet. */
 const DEFAULTS = { sold_sitemap_days: 90, sold_gone_days: 180 } as const;
 
-/** Site settings (PRD §12, SiteSetting). Admin editing arrives with the CMS epic. */
+/** Site settings (PRD §12, SiteSetting). Super Admins edit them through AdminSettingsService. */
 @Injectable()
 export class SettingsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -61,9 +61,10 @@ export class SettingsService {
       whatsappNumber: text('whatsapp_number'),
       email: text('dealership_email'),
       address: text('dealership_address'),
-      businessHours: settings.business_hours ?? null,
-      socialLinks: settings.social_links ?? null,
+      businessHours: Array.isArray(settings.business_hours) ? settings.business_hours : [],
+      socialLinks: settings.social_links ?? {},
       homepageHero: settings.homepage_hero ?? null,
+      aboutText: text('about_text'),
       currency: 'USD',
       usdRate: rate ? { rate: rate.rate, setAt: rate.setAt.toISOString() } : null,
       privacyPolicyVersion: text('privacy_policy_version'),

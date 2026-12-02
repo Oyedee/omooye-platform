@@ -4,12 +4,13 @@ import { getSettings } from '@/lib/api';
 import { contactFrom } from '@/lib/site';
 
 export default async function PublicLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const contact = contactFrom(await getSettings());
+  const settings = await getSettings();
+  const contact = contactFrom(settings);
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader contact={contact} />
       <main className="flex-1">{children}</main>
-      <SiteFooter contact={contact} />
+      <SiteFooter contact={contact} socialLinks={settings?.socialLinks} />
     </div>
   );
 }
