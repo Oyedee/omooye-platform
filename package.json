@@ -16,7 +16,8 @@
     "db:migrate": "pnpm --filter @omooye/api db:migrate",
     "db:deploy": "pnpm --filter @omooye/api db:deploy",
     "db:seed": "pnpm --filter @omooye/api db:seed",
-    "db:studio": "pnpm --filter @omooye/api db:studio"
+    "db:studio": "pnpm --filter @omooye/api db:studio",
+    "test:e2e": "pnpm --filter @omooye/e2e test:e2e"
   },
   "devDependencies": {
     "prettier": "^3.10.1",

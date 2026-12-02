@@ -31,10 +31,12 @@ export class AuthController {
     private readonly passwordReset: PasswordResetService,
     config: ConfigService<Env, true>,
   ) {
+    const sameSite = config.get('COOKIE_SAME_SITE', { infer: true });
     this.cookieBase = {
       httpOnly: true,
-      secure: config.get('NODE_ENV', { infer: true }) === 'production',
-      sameSite: 'lax',
+      // SameSite=None is only accepted on Secure cookies.
+      secure: config.get('NODE_ENV', { infer: true }) === 'production' || sameSite === 'none',
+      sameSite,
       path: '/',
     };
   }

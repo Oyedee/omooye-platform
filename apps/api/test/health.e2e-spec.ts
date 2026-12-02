@@ -28,4 +28,12 @@ describe('GET /api/v1/health', () => {
       data: { status: 'ok', database: 'up' },
     });
   });
+
+  it('sends security headers and hides the framework (QA-007)', async () => {
+    const response = await request(app.getHttpServer()).get('/api/v1/health').expect(200);
+    expect(response.headers['x-powered-by']).toBeUndefined();
+    expect(response.headers['x-content-type-options']).toBe('nosniff');
+    expect(response.headers['content-security-policy']).toContain("default-src 'none'");
+    expect(response.headers['x-frame-options']).toBe('SAMEORIGIN');
+  });
 });

@@ -1,0 +1,116 @@
+# Render Blueprint for the OMO-OYE API (DEP-001 to DEP-003). The website runs on Vercel and
+# the database on Neon; see docs/deployment.md for the full setup.
+#
+# Two services from one repository:
+#   omooye-api-staging  deploys every push to `main`
+#   omooye-api          deploys pushes to `production` (promote with: git push origin main:production)
+#
+# Values marked `sync: false` are entered in the Render dashboard when the Blueprint is
+# applied and are never stored here. Each service runs ONE instance: rate limits and the
+# scheduled jobs live in that process (PRD §19: add Redis before scaling out).
+
+previews:
+  generation: off
+
+services:
+  - type: web
+    name: omooye-api-staging
+    runtime: node
+    region: frankfurt # closest Render region to Lagos
+    plan: starter # pre-deploy commands (migrations) need a paid plan
+    branch: main
+    autoDeploy: true
+    numInstances: 1
+    # devDependencies are needed to build (Nest CLI, Prisma CLI, TypeScript), even though
+    # NODE_ENV is production at runtime.
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @omooye/api build
+    preDeployCommand: pnpm --filter @omooye/api exec prisma migrate deploy
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /api/v1/health
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/**
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - render.yaml
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '24'
+      - key: SENTRY_ENVIRONMENT
+        value: staging
+      - key: COOKIE_SAME_SITE
+        value: lax
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ANALYTICS_HASH_SALT_SECRET
+        generateValue: true
+      - key: DATABASE_URL # Neon staging branch, direct (non-pooler) connection string
+        sync: false
+      - key: FRONTEND_URL # e.g. https://staging.example.com
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+
+  - type: web
+    name: omooye-api
+    runtime: node
+    region: frankfurt # closest Render region to Lagos
+    plan: starter # pre-deploy commands (migrations) need a paid plan
+    branch: production
+    autoDeploy: true
+    numInstances: 1
+    # devDependencies are needed to build (Nest CLI, Prisma CLI, TypeScript), even though
+    # NODE_ENV is production at runtime.
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @omooye/api build
+    preDeployCommand: pnpm --filter @omooye/api exec prisma migrate deploy
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /api/v1/health
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/**
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - render.yaml
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '24'
+      - key: SENTRY_ENVIRONMENT
+        value: production
+      - key: COOKIE_SAME_SITE
+        value: lax
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ANALYTICS_HASH_SALT_SECRET
+        generateValue: true
+      - key: DATABASE_URL # Neon production branch, direct (non-pooler) connection string
+        sync: false
+      - key: FRONTEND_URL # e.g. https://www.example.com
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: SENTRY_DSN
+        sync: false

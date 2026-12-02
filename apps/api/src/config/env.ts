@@ -10,7 +10,6 @@ const productionOnly = [
   'CLOUDINARY_CLOUD_NAME',
   'CLOUDINARY_API_KEY',
   'CLOUDINARY_API_SECRET',
-  'WHATSAPP_PHONE_NUMBER',
   'SENTRY_DSN',
   'RESEND_API_KEY',
   'MAIL_FROM',
@@ -24,12 +23,17 @@ export const envSchema = z
       .string()
       .regex(/^postgres(ql)?:\/\//, 'must be a postgresql:// connection string'),
     FRONTEND_URL: z.url().default('http://localhost:3000'),
+    /**
+     * `lax` when the website and API share a site (www.example.com and api.example.com).
+     * `none` only when they don't (for example *.vercel.app and *.onrender.com); it needs
+     * HTTPS, and CSRF protection then rests on the Origin check alone.
+     */
+    COOKIE_SAME_SITE: z.enum(['lax', 'none']).default('lax'),
     SESSION_SECRET: z.string().min(32, 'must be at least 32 characters'),
     ANALYTICS_HASH_SALT_SECRET: z.string().min(32, 'must be at least 32 characters'),
     CLOUDINARY_CLOUD_NAME: optional,
     CLOUDINARY_API_KEY: optional,
     CLOUDINARY_API_SECRET: optional,
-    WHATSAPP_PHONE_NUMBER: optional,
     SENTRY_DSN: optional,
     RESEND_API_KEY: optional,
     MAIL_FROM: optional,

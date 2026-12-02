@@ -32,4 +32,10 @@ describe('validateEnv', () => {
   it('treats empty optional values as unset', () => {
     expect(validateEnv({ ...base, SENTRY_DSN: '' }).SENTRY_DSN).toBeUndefined();
   });
+
+  it('defaults the cookie to SameSite=Lax and accepts only lax or none', () => {
+    expect(validateEnv(base).COOKIE_SAME_SITE).toBe('lax');
+    expect(validateEnv({ ...base, COOKIE_SAME_SITE: 'none' }).COOKIE_SAME_SITE).toBe('none');
+    expect(() => validateEnv({ ...base, COOKIE_SAME_SITE: 'strict' })).toThrow(/COOKIE_SAME_SITE/);
+  });
 });
