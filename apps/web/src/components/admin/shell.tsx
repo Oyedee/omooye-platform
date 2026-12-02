@@ -2,6 +2,7 @@
 
 import {
   Car,
+  ChartColumn,
   CircleHelp,
   ExternalLink,
   FolderTree,
@@ -39,6 +40,12 @@ const NAV: { href: string; label: string; Icon: typeof Car; roles: Role[] }[] = 
     href: '/admin/makes',
     label: 'Makes and models',
     Icon: Tags,
+    roles: ['SUPER_ADMIN', 'INVENTORY_MANAGER'],
+  },
+  {
+    href: '/admin/analytics',
+    label: 'Analytics',
+    Icon: ChartColumn,
     roles: ['SUPER_ADMIN', 'INVENTORY_MANAGER'],
   },
   { href: '/admin/faqs', label: 'FAQs', Icon: CircleHelp, roles: ['SUPER_ADMIN'] },
