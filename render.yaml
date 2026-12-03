@@ -48,6 +48,10 @@ services:
         value: staging
       - key: COOKIE_SAME_SITE
         value: lax
+      # Until staging has its own domain, the website forwards /api/v1 here (Vercel, then
+      # Render). Set back to 1 if the website calls this service directly.
+      - key: TRUST_PROXY_HOPS
+        value: '2'
       - key: SESSION_SECRET
         generateValue: true
       - key: ANALYTICS_HASH_SALT_SECRET

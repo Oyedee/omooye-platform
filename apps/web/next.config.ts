@@ -1,6 +1,12 @@
 import type { NextConfig } from 'next';
 
 const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1').origin;
+/**
+ * When API_URL is set, this site forwards /api/v1/* to it. Pointing NEXT_PUBLIC_API_URL at
+ * this site's own /api/v1 then keeps the admin session cookie first-party, which browsers
+ * need when the site and the API have no shared domain (*.vercel.app and *.onrender.com).
+ */
+const apiProxyTarget = process.env.API_URL?.replace(/\/+$/, '') || undefined;
 const isProduction = process.env.NODE_ENV === 'production';
 // HTTPS-only rules would break `next start` on http://localhost, so they follow the site URL.
 const isHttps = (process.env.NEXT_PUBLIC_SITE_URL ?? '').startsWith('https://');
@@ -47,6 +53,11 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
+  },
+  async rewrites() {
+    return apiProxyTarget
+      ? [{ source: '/api/v1/:path*', destination: `${apiProxyTarget}/:path*` }]
+      : [];
   },
 };
 
