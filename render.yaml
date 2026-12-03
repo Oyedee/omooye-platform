@@ -2,8 +2,12 @@
 # the database on Neon; see docs/deployment.md for the full setup.
 #
 # Two services from one repository:
-#   omooye-api-staging  deploys every push to `main`
+#   omooye-api-staging  deploys every push to `main` (free plan)
 #   omooye-api          deploys pushes to `production` (promote with: git push origin main:production)
+#
+# Production is commented out below until you're ready to go live: it uses the paid Starter
+# plan, and Render asks for payment details before it creates a Blueprint with paid services.
+# To go live, add payment details in Render, uncomment the block and sync the Blueprint.
 #
 # Values marked `sync: false` are entered in the Render dashboard when the Blueprint is
 # applied and are never stored here. Each service runs ONE instance: rate limits and the
@@ -17,15 +21,16 @@ services:
     name: omooye-api-staging
     runtime: node
     region: frankfurt # closest Render region to Lagos
-    plan: starter # pre-deploy commands (migrations) need a paid plan
+    # Free plan: sleeps after 15 minutes without traffic (the next request takes about a
+    # minute), has no pre-deploy commands and no shell. So migrations run when the service
+    # starts, and the first setup runs from your computer (docs/deployment.md, section 5).
+    plan: free
     branch: main
     autoDeploy: true
-    numInstances: 1
     # devDependencies are needed to build (Nest CLI, Prisma CLI, TypeScript), even though
     # NODE_ENV is production at runtime.
     buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @omooye/api build
-    preDeployCommand: pnpm --filter @omooye/api exec prisma migrate deploy
-    startCommand: node apps/api/dist/main.js
+    startCommand: (cd apps/api && ./node_modules/.bin/prisma migrate deploy) && node apps/api/dist/main.js
     healthCheckPath: /api/v1/health
     buildFilter:
       paths:
@@ -64,53 +69,54 @@ services:
       - key: SENTRY_DSN
         sync: false
 
-  - type: web
-    name: omooye-api
-    runtime: node
-    region: frankfurt # closest Render region to Lagos
-    plan: starter # pre-deploy commands (migrations) need a paid plan
-    branch: production
-    autoDeploy: true
-    numInstances: 1
-    # devDependencies are needed to build (Nest CLI, Prisma CLI, TypeScript), even though
-    # NODE_ENV is production at runtime.
-    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @omooye/api build
-    preDeployCommand: pnpm --filter @omooye/api exec prisma migrate deploy
-    startCommand: node apps/api/dist/main.js
-    healthCheckPath: /api/v1/health
-    buildFilter:
-      paths:
-        - apps/api/**
-        - packages/**
-        - pnpm-lock.yaml
-        - pnpm-workspace.yaml
-        - render.yaml
-    envVars:
-      - key: NODE_ENV
-        value: production
-      - key: NODE_VERSION
-        value: '24'
-      - key: SENTRY_ENVIRONMENT
-        value: production
-      - key: COOKIE_SAME_SITE
-        value: lax
-      - key: SESSION_SECRET
-        generateValue: true
-      - key: ANALYTICS_HASH_SALT_SECRET
-        generateValue: true
-      - key: DATABASE_URL # Neon production branch, direct (non-pooler) connection string
-        sync: false
-      - key: FRONTEND_URL # e.g. https://www.example.com
-        sync: false
-      - key: CLOUDINARY_CLOUD_NAME
-        sync: false
-      - key: CLOUDINARY_API_KEY
-        sync: false
-      - key: CLOUDINARY_API_SECRET
-        sync: false
-      - key: RESEND_API_KEY
-        sync: false
-      - key: MAIL_FROM
-        sync: false
-      - key: SENTRY_DSN
-        sync: false
+  # ---- Production: uncomment when you add payment details in Render ----
+  # - type: web
+  #   name: omooye-api
+  #   runtime: node
+  #   region: frankfurt # closest Render region to Lagos
+  #   plan: starter # pre-deploy commands (migrations) need a paid plan
+  #   branch: production
+  #   autoDeploy: true
+  #   numInstances: 1
+  #   # devDependencies are needed to build (Nest CLI, Prisma CLI, TypeScript), even though
+  #   # NODE_ENV is production at runtime.
+  #   buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @omooye/api build
+  #   preDeployCommand: pnpm --filter @omooye/api exec prisma migrate deploy
+  #   startCommand: node apps/api/dist/main.js
+  #   healthCheckPath: /api/v1/health
+  #   buildFilter:
+  #     paths:
+  #       - apps/api/**
+  #       - packages/**
+  #       - pnpm-lock.yaml
+  #       - pnpm-workspace.yaml
+  #       - render.yaml
+  #   envVars:
+  #     - key: NODE_ENV
+  #       value: production
+  #     - key: NODE_VERSION
+  #       value: '24'
+  #     - key: SENTRY_ENVIRONMENT
+  #       value: production
+  #     - key: COOKIE_SAME_SITE
+  #       value: lax
+  #     - key: SESSION_SECRET
+  #       generateValue: true
+  #     - key: ANALYTICS_HASH_SALT_SECRET
+  #       generateValue: true
+  #     - key: DATABASE_URL # Neon production branch, direct (non-pooler) connection string
+  #       sync: false
+  #     - key: FRONTEND_URL # e.g. https://www.example.com
+  #       sync: false
+  #     - key: CLOUDINARY_CLOUD_NAME
+  #       sync: false
+  #     - key: CLOUDINARY_API_KEY
+  #       sync: false
+  #     - key: CLOUDINARY_API_SECRET
+  #       sync: false
+  #     - key: RESEND_API_KEY
+  #       sync: false
+  #     - key: MAIL_FROM
+  #       sync: false
+  #     - key: SENTRY_DSN
+  #       sync: false
