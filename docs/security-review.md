@@ -33,4 +33,5 @@ Reviewed on 2 December 2026, against the API Specification §16, the OWASP Top 1
 - **The website's CSP allows inline scripts and styles.** Next.js inlines its start-up script without nonces. Moving to nonces means rendering every page dynamically, which would cost page speed. Revisit if third-party scripts are ever added.
 - **Rate limits live in memory**, so they reset when the API restarts and only work with one instance. The deployment guide keeps one instance; add Redis before scaling out (PRD §19).
 - **Requests without an Origin header pass the CSRF check.** Browsers always send Origin on these requests; tools like curl don't carry a session cookie.
+- **Staging trusts two proxy hops** (`TRUST_PROXY_HOPS=2`) while the website forwards the API on default addresses. Someone calling the Render address directly can then choose the address that per-visitor rate limits see, by sending their own `X-Forwarded-For`. Sign-in limits also count per email, so this only loosens the enquiry and analytics limits on staging. Production uses its own domain and 1 hop.
 - **The privacy policy** describes what the system does, but needs review by a lawyer before launch.

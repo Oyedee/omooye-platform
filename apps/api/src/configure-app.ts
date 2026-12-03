@@ -14,8 +14,11 @@ export function configureApp(app: INestApplication): void {
   const frontendUrl = config.get('FRONTEND_URL', { infer: true });
 
   const express = app as NestExpressApplication;
-  // Behind one proxy (Railway/Render) req.ip is the client's address, which rate limits key on.
-  if (config.get('NODE_ENV', { infer: true }) === 'production') express.set('trust proxy', 1);
+  // Behind Render (and Vercel, when the website forwards /api/v1) req.ip is the visitor's
+  // address, which rate limits and the audit log use.
+  if (config.get('NODE_ENV', { infer: true }) === 'production') {
+    express.set('trust proxy', config.get('TRUST_PROXY_HOPS', { infer: true }));
+  }
 
   // Security headers (QA-007). The API serves JSON only, so the CSP forbids everything else.
   express.disable('x-powered-by');

@@ -29,6 +29,12 @@ export const envSchema = z
      * HTTPS, and CSRF protection then rests on the Origin check alone.
      */
     COOKIE_SAME_SITE: z.enum(['lax', 'none']).default('lax'),
+    /**
+     * In production, how many proxies stand in front of the API and add to X-Forwarded-For,
+     * so `req.ip` (rate limits, audit log) is the visitor's address. 1 for Render alone; 2 when
+     * the website forwards `/api/v1` to the API (Vercel, then Render).
+     */
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(1).max(5).default(1),
     SESSION_SECRET: z.string().min(32, 'must be at least 32 characters'),
     ANALYTICS_HASH_SALT_SECRET: z.string().min(32, 'must be at least 32 characters'),
     CLOUDINARY_CLOUD_NAME: optional,

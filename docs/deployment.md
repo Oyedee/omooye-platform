@@ -26,7 +26,14 @@ git push origin main:production
 
 Admins sign in with a cookie set by the API. Browsers send it to the API only when the website and the API are on the **same site** (`www.<domain>` and `api.<domain>` are; `omooye.vercel.app` and `omooye-api.onrender.com` are not). Use custom domains for both, and keep `COOKIE_SAME_SITE=lax`.
 
-If you must test on the default `vercel.app` and `onrender.com` addresses, set `COOKIE_SAME_SITE=none` on that API service. It works over HTTPS, but CSRF protection then rests on the API's Origin check alone, so switch back once the domains are in place.
+### Without your own domain (staging today)
+
+On the default `vercel.app` and `onrender.com` addresses the API's cookie is a third-party cookie, and Safari (every iPhone browser), Brave, Firefox's strict mode and Chrome's incognito block it: sign-in succeeds but `/auth/me` answers "Authentication required". So the website forwards the API instead:
+
+- Vercel: `API_URL` = `https://omooye-api-staging.onrender.com/api/v1` (the website forwards `/api/v1/*` there and its server reads data from it directly), and `NEXT_PUBLIC_API_URL` = `https://<project>.vercel.app/api/v1` (the browser calls the website, so the cookie is first-party).
+- Render: `COOKIE_SAME_SITE=lax`, `FRONTEND_URL` = `https://<project>.vercel.app`, and `TRUST_PROXY_HOPS=2` (set in `render.yaml`) so rate limits see the visitor's address behind both Vercel and Render.
+
+Once you have custom domains, point `NEXT_PUBLIC_API_URL` at `https://api-staging.<domain>/api/v1`, remove `API_URL` from Vercel, and set `TRUST_PROXY_HOPS` back to 1. Don't use `COOKIE_SAME_SITE=none`: the browsers above block the cookie anyway.
 
 ## 1. Neon (database)
 
@@ -87,7 +94,7 @@ If you must test on the default `vercel.app` and `onrender.com` addresses, set `
    | `NEXT_PUBLIC_SENTRY_DSN`         | `omooye-web` DSN                      | same                          |
    | `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | `staging`                             | `production`                  |
 
-   `NEXT_PUBLIC_*` values are built into the pages, so redeploy after changing them.
+   `NEXT_PUBLIC_*` values and `API_URL` are built into the site, so redeploy after changing them. Until staging has its own domain, use the values in [Without your own domain](#without-your-own-domain-staging-today) instead.
 
 5. Domains: add `www.<domain>` (production) and `staging.<domain>`, assigning the staging domain to the `main` branch.
 

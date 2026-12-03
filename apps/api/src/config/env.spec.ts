@@ -38,4 +38,10 @@ describe('validateEnv', () => {
     expect(validateEnv({ ...base, COOKIE_SAME_SITE: 'none' }).COOKIE_SAME_SITE).toBe('none');
     expect(() => validateEnv({ ...base, COOKIE_SAME_SITE: 'strict' })).toThrow(/COOKIE_SAME_SITE/);
   });
+
+  it('trusts one proxy by default and accepts a small number of hops', () => {
+    expect(validateEnv(base).TRUST_PROXY_HOPS).toBe(1);
+    expect(validateEnv({ ...base, TRUST_PROXY_HOPS: '2' }).TRUST_PROXY_HOPS).toBe(2);
+    expect(() => validateEnv({ ...base, TRUST_PROXY_HOPS: '0' })).toThrow(/TRUST_PROXY_HOPS/);
+  });
 });
