@@ -29,7 +29,7 @@ services:
     autoDeploy: true
     # devDependencies are needed to build (Nest CLI, Prisma CLI, TypeScript), even though
     # NODE_ENV is production at runtime.
-    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @omooye/api build
+    buildCommand: mkdir -p "$HOME/.local/bin" && corepack enable --install-directory "$HOME/.local/bin" && export PATH="$HOME/.local/bin:$PATH" && pnpm install --frozen-lockfile --prod=false && pnpm --filter @omooye/api build
     startCommand: (cd apps/api && ./node_modules/.bin/prisma migrate deploy) && node apps/api/dist/main.js
     healthCheckPath: /api/v1/health
     buildFilter:
@@ -84,7 +84,7 @@ services:
   #   numInstances: 1
   #   # devDependencies are needed to build (Nest CLI, Prisma CLI, TypeScript), even though
   #   # NODE_ENV is production at runtime.
-  #   buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @omooye/api build
+  #   buildCommand: mkdir -p "$HOME/.local/bin" && corepack enable --install-directory "$HOME/.local/bin" && export PATH="$HOME/.local/bin:$PATH" && pnpm install --frozen-lockfile --prod=false && pnpm --filter @omooye/api build
   #   preDeployCommand: pnpm --filter @omooye/api exec prisma migrate deploy
   #   startCommand: node apps/api/dist/main.js
   #   healthCheckPath: /api/v1/health
