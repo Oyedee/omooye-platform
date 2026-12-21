@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
-import { IBM_Plex_Mono, Rubik } from 'next/font/google';
+import { IBM_Plex_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
-const rubik = Rubik({ subsets: ['latin'], variable: '--font-rubik', display: 'swap' });
+// Plus Jakarta Sans (variable weight) for everything: headlines, prices, text and controls.
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-jakarta',
+  display: 'swap',
+});
 const plexMono = IBM_Plex_Mono({
   subsets: ['latin'],
   weight: ['500'],
@@ -22,8 +27,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${rubik.variable} ${plexMono.variable}`}>
-      <body className="min-h-dvh bg-surface font-sans text-body text-ink antialiased">
+    <html lang="en" className={`${jakarta.variable} ${plexMono.variable}`}>
+      <body className="min-h-dvh bg-canvas font-sans text-body text-ink antialiased">
         {children}
       </body>
     </html>

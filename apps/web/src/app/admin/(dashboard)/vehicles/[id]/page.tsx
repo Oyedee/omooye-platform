@@ -43,7 +43,7 @@ export default function VehiclePage() {
               href={`/vehicles/${v.slug}`}
               target="_blank"
               rel="noopener"
-              className="inline-flex items-center gap-2 font-ui text-label text-link underline"
+              className="inline-flex items-center gap-2 font-ui text-label text-link underline decoration-link/30 underline-offset-4 hover:decoration-link"
             >
               <ExternalLink aria-hidden size={16} />
               View on website

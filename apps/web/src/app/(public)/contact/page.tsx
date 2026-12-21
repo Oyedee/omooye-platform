@@ -21,16 +21,16 @@ export default async function ContactPage() {
   const [settings, faqs] = await Promise.all([getSettings(), getFaqs()]);
   const contact = contactFrom(settings);
   const hours = settings?.businessHours ?? [];
-  const item = 'flex items-start gap-3 text-body-lg';
+  const item = 'flex items-start gap-4 p-5 text-body-lg';
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-12 md:px-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-14 md:px-6 md:py-20">
       <h1 className="font-display text-display-lg">Talk to us</h1>
       <p className="text-body-lg text-ink-muted">
         Ask about a car, a shipment or a car you want us to find. Quote the stock number if
         you&apos;re asking about a listing.
       </p>
-      <ul className="flex flex-col gap-5">
+      <ul className="flex flex-col divide-y divide-border rounded-xl bg-surface shadow-card">
         <li className={item}>
           <Phone aria-hidden className="mt-1 shrink-0 text-link" />
           <TrackedLink
@@ -96,7 +96,7 @@ export default async function ContactPage() {
 
       <section
         aria-labelledby="write-to-us"
-        className="flex flex-col gap-4 border-t border-border pt-8"
+        className="flex flex-col gap-4 rounded-xl bg-surface p-6 shadow-card md:p-10"
       >
         <h2 id="write-to-us" className="font-display text-headline">
           Or write to us
@@ -108,20 +108,23 @@ export default async function ContactPage() {
 
       {/* CMS-004 (AM-14): published FAQs, in the dashboard's order */}
       {faqs.length > 0 && (
-        <section aria-labelledby="faqs" className="flex flex-col gap-4 border-t border-border pt-8">
+        <section aria-labelledby="faqs" className="flex flex-col gap-4 pt-4">
           <h2 id="faqs" className="font-display text-headline">
             Questions people ask
           </h2>
-          <div className="flex flex-col divide-y divide-border rounded-lg border border-border">
+          <div className="flex flex-col gap-2">
             {faqs.map((faq) => (
-              <details key={faq.id} className="group p-4">
-                <summary className="cursor-pointer list-none text-title [&::-webkit-details-marker]:hidden">
-                  <span className="mr-2 inline-block text-link transition-transform group-open:rotate-90">
+              <details
+                key={faq.id}
+                className="group rounded-lg bg-surface shadow-card open:shadow-lift"
+              >
+                <summary className="flex min-h-14 cursor-pointer list-none items-center px-5 py-4 text-title font-semibold [&::-webkit-details-marker]:hidden">
+                  <span className="mr-3 inline-block text-link transition-transform duration-200 ease-out group-open:rotate-90">
                     ›
                   </span>
                   {faq.question}
                 </summary>
-                <p className="mt-2 pl-5 text-body whitespace-pre-line text-ink-muted">
+                <p className="px-5 pb-5 pl-10 text-body whitespace-pre-line text-ink-muted">
                   {faq.answer}
                 </p>
               </details>

@@ -119,13 +119,16 @@ function structuredData(v: VehicleDetail) {
 
 function Facts({ rows }: { rows: [string, string | null][] }) {
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-body">
+    <dl className="flex flex-col text-body">
       {rows
         .filter(([, value]) => value)
         .map(([label, value]) => (
-          <div key={label} className="contents">
+          <div
+            key={label}
+            className="flex items-baseline justify-between gap-6 border-b border-border py-3 last:border-b-0"
+          >
             <dt className="text-ink-muted">{label}</dt>
-            <dd>{value}</dd>
+            <dd className="text-right font-medium">{value}</dd>
           </div>
         ))}
     </dl>
@@ -153,7 +156,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
       <TrackView vehicleId={v.id} />
 
       {sold && (
-        <div className="flex flex-col gap-2 rounded-lg border-2 border-danger p-6">
+        <div className="flex flex-col gap-2 rounded-xl bg-danger-soft p-6 ring-1 ring-danger/20">
           <p className="font-display text-headline text-danger">
             Sold{v.soldAt ? ` on ${formatDate(v.soldAt)}` : ''}
           </p>
@@ -171,29 +174,41 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
       )}
       {sold && similarSection}
 
-      <nav aria-label="Breadcrumb" className="text-body-sm text-ink-muted">
-        <Link href="/vehicles" className="underline">
+      <nav aria-label="Breadcrumb" className="-mb-6 text-body-sm text-ink-muted">
+        <Link href="/vehicles" className="hover:text-ink hover:underline">
           Cars for sale
         </Link>
-        {' / '}
-        <Link href={`/categories/${v.category.slug}`} className="underline">
+        <span aria-hidden className="mx-2 text-ink-subtle">
+          /
+        </span>
+        <Link href={`/categories/${v.category.slug}`} className="hover:text-ink hover:underline">
           {v.category.name}
         </Link>
-        {' / '}
-        <span aria-current="page">{v.title}</span>
+        <span aria-hidden className="mx-2 text-ink-subtle">
+          /
+        </span>
+        <span aria-current="page" className="text-ink">
+          {v.title}
+        </span>
       </nav>
 
       <div className="grid gap-10 lg:grid-cols-[3fr_2fr]">
         <Gallery photos={v.images} videoUrl={v.videoUrl} title={v.title} />
 
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-2">
-            <StatusBadge status={v.availabilityStatus} />
+        <div className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge status={v.availabilityStatus} />
+              <p className="rounded-full bg-surface-sunken px-2.5 py-1 font-mono text-caption text-ink-muted">
+                Stock {v.stockNumber}
+              </p>
+            </div>
             <h1 className="font-display text-display-lg">{v.title}</h1>
-            <p className="font-mono text-body-sm text-ink-muted">Stock {v.stockNumber}</p>
           </div>
 
-          <Price {...v} size="page" />
+          <div className="rounded-xl bg-surface p-5 shadow-card">
+            <Price {...v} size="page" />
+          </div>
 
           {!sold && (
             <div className="flex flex-col gap-3">
@@ -235,7 +250,10 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
                   Call {contact.phoneDisplay}
                 </TrackedLink>
               )}
-              <a href="#enquire" className="font-ui text-label font-semibold text-link underline">
+              <a
+                href="#enquire"
+                className="w-fit font-ui text-label font-semibold text-link underline-offset-4 hover:underline"
+              >
                 Or send us your questions
               </a>
               <p className="text-body-sm text-ink-muted">
@@ -248,10 +266,12 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
           {/* WEB-013 / AM-01: the Documents & price panel */}
           <section
             aria-labelledby="documents"
-            className="flex flex-col gap-4 rounded-lg bg-surface-sky p-6"
+            className="flex flex-col gap-4 rounded-xl bg-surface p-6 shadow-card"
           >
-            <h2 id="documents" className="flex items-center gap-2 text-title">
-              <FileText aria-hidden size={20} />
+            <h2 id="documents" className="flex items-center gap-2 text-title font-semibold">
+              <span className="grid size-9 place-items-center rounded-full bg-surface-sky text-link">
+                <FileText aria-hidden size={18} />
+              </span>
               Documents and price
             </h2>
             <Facts
@@ -289,11 +309,14 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
           <p className="max-w-prose text-body-lg whitespace-pre-line">{v.description}</p>
           {v.features.length > 0 && (
             <>
-              <h3 className="text-title">Features</h3>
-              <ul className="grid gap-2 sm:grid-cols-2">
+              <h3 className="text-title font-semibold">Features</h3>
+              <ul className="flex flex-wrap gap-2">
                 {v.features.map((feature) => (
-                  <li key={feature} className="flex items-center gap-2 text-body">
-                    <Check aria-hidden size={18} className="text-success" />
+                  <li
+                    key={feature}
+                    className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-body-sm shadow-card"
+                  >
+                    <Check aria-hidden size={16} className="text-success" />
                     {feature}
                   </li>
                 ))}
@@ -301,7 +324,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
             </>
           )}
         </section>
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-2 self-start rounded-xl bg-surface px-6 py-5 shadow-card">
           <h2 className="font-display text-headline">Specifications</h2>
           <Facts
             rows={[
@@ -331,7 +354,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
         <section
           id="enquire"
           aria-labelledby="enquire-title"
-          className="flex max-w-3xl scroll-mt-8 flex-col gap-4"
+          className="flex max-w-3xl scroll-mt-24 flex-col gap-4 rounded-xl bg-surface p-6 shadow-card md:p-10"
         >
           <h2 id="enquire-title" className="font-display text-headline">
             Ask about this car

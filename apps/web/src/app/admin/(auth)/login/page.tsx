@@ -60,7 +60,10 @@ function LoginForm() {
       <Button type="submit" variant="primary" disabled={busy}>
         {busy ? 'Signing in…' : 'Sign in'}
       </Button>
-      <Link href="/admin/forgot-password" className="text-center text-body-sm text-link underline">
+      <Link
+        href="/admin/forgot-password"
+        className="text-center text-body-sm text-link underline decoration-link/30 underline-offset-4 hover:decoration-link"
+      >
         Forgot your password?
       </Link>
     </form>

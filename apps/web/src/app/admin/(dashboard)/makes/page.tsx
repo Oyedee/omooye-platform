@@ -89,7 +89,7 @@ export default function MakesPage() {
       ) : (
         <ul className="flex flex-col gap-2">
           {data?.map((make) => (
-            <li key={make.id} className="rounded-lg border border-border bg-surface-raised">
+            <li key={make.id} className="rounded-xl bg-surface-raised shadow-card">
               <div className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <button
                   type="button"

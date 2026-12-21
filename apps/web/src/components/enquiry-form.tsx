@@ -6,6 +6,7 @@ import { type FormEvent, useId, useRef, useState } from 'react';
 import { type FieldError, submitEnquiry } from '@/lib/browser-api';
 import { localDate } from '@/lib/dates';
 import { buttonClass } from './button';
+import { controlClass, fieldClass, hintClass } from './form-styles';
 
 const TYPES = [
   ['INSPECTION', 'Inspection or test drive'],
@@ -41,10 +42,9 @@ const FORM_FIELDS = [
 const newKey = () => crypto.randomUUID();
 const today = () => localDate();
 
-const field = 'flex flex-col gap-1 font-ui text-label font-semibold';
-const control =
-  'rounded-md border border-border-strong bg-surface px-3 py-2 font-sans text-body font-normal aria-[invalid=true]:border-danger';
-const hint = 'font-sans text-body-sm font-normal text-ink-muted';
+const field = fieldClass;
+const control = controlClass;
+const hint = hintClass;
 
 /**
  * ENQ-011 / FR-006: the website enquiry form. Name, phone, type, message and consent are
@@ -154,7 +154,10 @@ export function EnquiryForm({
 
   if (reference !== undefined) {
     return (
-      <div role="status" className="flex flex-col gap-3 rounded-lg border-2 border-success p-6">
+      <div
+        role="status"
+        className="flex flex-col gap-3 rounded-xl bg-success-soft p-6 ring-1 ring-success/20"
+      >
         <p className="flex items-center gap-2 text-title text-success">
           <CircleCheck aria-hidden size={24} />
           Thank you, we have your enquiry
@@ -171,7 +174,7 @@ export function EnquiryForm({
         <button
           type="button"
           onClick={() => setReference(undefined)}
-          className="w-fit font-ui text-label text-link underline"
+          className={`${buttonClass('outline')} w-fit`}
         >
           Send another enquiry
         </button>
@@ -214,7 +217,7 @@ export function EnquiryForm({
           ref={summaryRef}
           tabIndex={-1}
           role="alert"
-          className="flex items-start gap-2 rounded-md border border-danger p-3 text-body text-danger"
+          className="flex items-start gap-2 rounded-lg bg-danger-soft p-4 text-body text-danger ring-1 ring-danger/20"
         >
           <CircleAlert aria-hidden size={20} className="mt-0.5 shrink-0" />
           {message}
@@ -304,10 +307,18 @@ export function EnquiryForm({
 
       <fieldset className="flex flex-col gap-2">
         <legend className="font-ui text-label font-semibold">How should we reach you?</legend>
-        <div className="flex flex-wrap gap-4">
+        <div className="flex flex-wrap gap-2">
           {CHANNELS.map(([value, label]) => (
-            <label key={value} className="flex items-center gap-2 text-body">
-              <input type="radio" name="preferredChannel" value={value} className="size-4" />
+            <label
+              key={value}
+              className="pressable flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-surface px-4 py-2 text-body shadow-card has-[:checked]:bg-brand-navy has-[:checked]:text-ink-on-navy"
+            >
+              <input
+                type="radio"
+                name="preferredChannel"
+                value={value}
+                className="size-4 accent-brand-orange"
+              />
               {label}
             </label>
           ))}
@@ -348,7 +359,7 @@ export function EnquiryForm({
             type="checkbox"
             checked={swap}
             onChange={(e) => setSwap(e.target.checked)}
-            className="size-4"
+            className="size-4 accent-brand-navy"
           />
           I have a car to swap
         </label>
@@ -391,7 +402,7 @@ export function EnquiryForm({
             type="checkbox"
             name="consent"
             required
-            className="mt-1 size-4 shrink-0"
+            className="mt-1 size-4 shrink-0 accent-brand-navy"
             aria-invalid={invalid('consent')}
             aria-describedby={describedBy('consent')}
           />
@@ -406,7 +417,11 @@ export function EnquiryForm({
         </label>
         {errorText('consent')}
         <label className="flex items-start gap-2 text-body">
-          <input type="checkbox" name="marketingOptIn" className="mt-1 size-4 shrink-0" />
+          <input
+            type="checkbox"
+            name="marketingOptIn"
+            className="mt-1 size-4 shrink-0 accent-brand-navy"
+          />
           <span>Send me news about cars that match what I am looking for (optional).</span>
         </label>
       </div>
@@ -414,7 +429,7 @@ export function EnquiryForm({
       <button
         type="submit"
         disabled={sending}
-        className={`${buttonClass('navy', 'lg')} disabled:opacity-60`}
+        className={`${buttonClass('navy', 'lg')} w-full disabled:opacity-60 sm:w-fit`}
       >
         {sending ? 'Sending…' : 'Send enquiry'}
       </button>

@@ -334,7 +334,10 @@ function AnalyticsView() {
               {popular.data.vehicles.map((v) => (
                 <tr key={v.id}>
                   <td className={td}>
-                    <Link href={`/admin/vehicles/${v.id}`} className="text-link underline">
+                    <Link
+                      href={`/admin/vehicles/${v.id}`}
+                      className="text-link underline decoration-link/30 underline-offset-4 hover:decoration-link"
+                    >
                       {v.title}
                     </Link>
                     <span className="block font-mono text-caption text-ink-muted">

@@ -130,7 +130,7 @@ function VehiclesTable() {
               <tr key={v.id}>
                 <td className={td}>
                   <div className="flex items-center gap-3">
-                    <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-surface-sky">
+                    <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-sunken">
                       {v.primaryImageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element -- small Cloudinary thumbnail
                         <img
@@ -146,7 +146,7 @@ function VehiclesTable() {
                     <div>
                       <Link
                         href={`/admin/vehicles/${v.id}`}
-                        className="font-semibold text-link underline"
+                        className="font-semibold text-link underline decoration-link/30 underline-offset-4 hover:decoration-link"
                       >
                         {v.title}
                       </Link>

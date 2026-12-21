@@ -73,7 +73,10 @@ export default function CustomersPage() {
             {data.map((c) => (
               <tr key={c.id}>
                 <td className={td}>
-                  <Link href={`/admin/customers/${c.id}`} className="text-link underline">
+                  <Link
+                    href={`/admin/customers/${c.id}`}
+                    className="text-link underline decoration-link/30 underline-offset-4 hover:decoration-link"
+                  >
                     {c.fullName}
                   </Link>
                   {c.anonymizedAt && (

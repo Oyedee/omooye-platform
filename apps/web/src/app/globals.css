@@ -8,12 +8,16 @@
   --color-brand-navy: var(--brand-navy);
   --color-navy-600: var(--navy-600);
   --color-navy-500: var(--navy-500);
+  --color-navy-950: var(--navy-950);
   --color-tag-steel: var(--tag-steel);
+  --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-sky: var(--surface-sky);
   --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
   --color-ink-on-navy: var(--ink-on-navy);
   --color-action: var(--action);
   --color-action-hover: var(--action-hover);
@@ -24,28 +28,32 @@
   --color-border-strong: var(--border-strong);
   --color-focus: var(--focus);
   --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
 
   /*
    * Ogaranya is the brand face, but its licence forbids making the files downloadable,
-   * which serving a webfont does. Rubik stands in until that is resolved.
+   * which serving a webfont does. One open font stands in everywhere: Plus Jakarta Sans,
+   * extra bold for headlines and prices, semibold for labels, regular for text.
    */
-  --font-display: var(--font-rubik), system-ui, sans-serif;
-  --font-sans: var(--font-rubik), system-ui, sans-serif;
-  --font-ui: var(--font-rubik), system-ui, sans-serif;
+  --font-display: var(--font-jakarta), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-ui: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, Menlo, monospace;
 
-  /* Type scale from the design system */
-  --text-display-xl: 64px;
-  --text-display-xl--line-height: 64px;
-  --text-display-lg: 44px;
-  --text-display-lg--line-height: 48px;
-  --text-headline: 30px;
-  --text-headline--line-height: 36px;
+  /* Type scale (1.25 ratio from a 16px body; display sizes are extra bold and tightly set) */
+  --text-display-xl: clamp(40px, 5.6vw, 72px);
+  --text-display-xl--line-height: 1.02;
+  --text-display-lg: clamp(32px, 3.8vw, 48px);
+  --text-display-lg--line-height: 1.08;
+  --text-headline: clamp(22px, 2.2vw, 28px);
+  --text-headline--line-height: 1.2;
   --text-title: 20px;
   --text-title--line-height: 26px;
-  --text-eyebrow: 13px;
+  --text-eyebrow: 12px;
   --text-eyebrow--line-height: 16px;
   --text-body-lg: 18px;
   --text-body-lg--line-height: 28px;
@@ -57,26 +65,83 @@
   --text-label--line-height: 20px;
   --text-caption: 12px;
   --text-caption--line-height: 16px;
-  --text-price: 40px;
-  --text-price--line-height: 40px;
+  --text-price: clamp(32px, 3.4vw, 40px);
+  --text-price--line-height: 1.05;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 18px;
+  /* Radii: small controls, cards, panels, the footer band; pills use rounded-full */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
   --radius-band: 40px;
 
   --shadow-card: var(--shadow-card);
   --shadow-lift: var(--shadow-lift);
+  --shadow-pop: var(--shadow-pop);
+
+  /* Motion: a strong ease-out for anything that enters or responds */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 html {
-  background: var(--surface);
+  background: var(--canvas);
   color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+/* In the base layer, so a component can move focus to a wrapper (the hero search pill). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+@layer utilities {
+  /* Headlines and prices: extra bold, set slightly tighter as they grow */
+  .font-display {
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  /* Press feedback for buttons and chips */
+  .pressable {
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 160ms var(--ease-out),
+      border-color 160ms var(--ease-out),
+      box-shadow 160ms var(--ease-out),
+      color 160ms var(--ease-out);
+  }
+  .pressable:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* A photo swapping in the gallery fades in */
+  .photo-in {
+    animation: photo-in 220ms var(--ease-out);
+  }
+
+  /* The photo viewer fades in when it opens */
+  .viewer[open] {
+    animation: photo-in 200ms var(--ease-out);
+  }
+
+  /* Hairline inside photos, so white cars don't melt into white cards */
+  .photo-edge {
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  }
 }
 
 .text-heat {
@@ -84,4 +149,19 @@ html {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+@keyframes photo-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

@@ -15,9 +15,9 @@ export const metadata: Metadata = {
  */
 export default async function PrivacyPage() {
   const contact = contactFrom(await getSettings());
-  const h2 = 'font-display text-headline';
+  const h2 = 'mt-4 font-display text-headline';
   return (
-    <article className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-12 text-body-lg md:px-6">
+    <article className="mx-auto my-8 flex max-w-3xl flex-col gap-5 rounded-xl bg-surface px-6 py-10 text-body-lg shadow-card md:px-12 md:py-14">
       <h1 className="font-display text-display-lg">Privacy policy</h1>
       <p className="text-body text-ink-muted">Version {PRIVACY_POLICY_VERSION}</p>
 
@@ -28,7 +28,7 @@ export default async function PrivacyPage() {
       </p>
 
       <h2 className={h2}>What we collect</h2>
-      <ul className="list-disc pl-6">
+      <ul className="list-disc pl-6 marker:text-brand-orange">
         <li>
           When you send an enquiry: your name, phone number, email if you give it, your message, the
           car you asked about, how and when you would like us to contact you, and any car you want

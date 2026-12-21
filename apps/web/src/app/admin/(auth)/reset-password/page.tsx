@@ -37,7 +37,10 @@ function ResetForm() {
     return (
       <div className="flex flex-col gap-4">
         <Notice tone="success">Password changed. You have been signed out everywhere.</Notice>
-        <Link href="/admin/login" className="text-center font-ui text-label text-link underline">
+        <Link
+          href="/admin/login"
+          className="text-center font-ui text-label text-link underline decoration-link/30 underline-offset-4 hover:decoration-link"
+        >
           Sign in
         </Link>
       </div>

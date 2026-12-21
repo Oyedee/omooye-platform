@@ -300,7 +300,7 @@ export function VehicleForm({
             suggestedTitle && values.title !== suggestedTitle ? (
               <button
                 type="button"
-                className="text-link underline"
+                className="text-link underline decoration-link/30 underline-offset-4 hover:decoration-link"
                 onClick={() => set('title', suggestedTitle)}
               >
                 Use &ldquo;{suggestedTitle}&rdquo;

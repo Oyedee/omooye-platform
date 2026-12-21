@@ -14,9 +14,9 @@ const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFra
 /** A headline number with its label and an optional note (stat tile). */
 export function StatTile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg border border-border bg-surface-raised p-4">
+    <div className="flex flex-col gap-1 rounded-xl bg-surface-raised p-5 shadow-card">
       <span className="text-body-sm text-ink-muted">{label}</span>
-      <span className="font-display text-headline font-semibold tabular-nums">{value}</span>
+      <span className="font-display text-headline tabular-nums">{value}</span>
       {note && <span className="text-caption text-ink-muted">{note}</span>}
     </div>
   );

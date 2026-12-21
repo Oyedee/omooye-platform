@@ -20,7 +20,7 @@ export function Price({
     <div className="flex flex-col gap-0.5">
       <p className="flex flex-wrap items-baseline gap-x-2">
         <span
-          className={`font-display text-red-text tabular-nums ${size === 'page' ? 'text-price' : 'text-headline'}`}
+          className={`font-display text-brand-navy tabular-nums ${size === 'page' ? 'text-price' : 'text-headline'}`}
         >
           {formatUsd(price)}
         </span>

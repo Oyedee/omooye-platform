@@ -101,7 +101,10 @@ export default function OverviewPage() {
             ? `The exchange rate was set ${dateTime(rate.data.setAt)}, more than 7 days ago, so the website shows US dollar prices only.`
             : 'No exchange rate is set, so the website shows US dollar prices only.'}{' '}
           {can('SUPER_ADMIN') ? (
-            <Link href="/admin/settings" className="text-link underline">
+            <Link
+              href="/admin/settings"
+              className="text-link underline decoration-link/30 underline-offset-4 hover:decoration-link"
+            >
               Set today&apos;s rate
             </Link>
           ) : (
@@ -115,9 +118,9 @@ export default function OverviewPage() {
           <li key={count.key}>
             <Link
               href={count.href}
-              className="flex h-full flex-col gap-1 rounded-lg border border-border bg-surface-raised p-4 hover:border-brand-navy"
+              className="flex h-full flex-col gap-1 pressable rounded-xl bg-surface-raised p-5 shadow-card hover:shadow-lift"
             >
-              <span className="font-display text-headline tabular-nums">
+              <span className="font-display text-display-lg tabular-nums">
                 {counts[count.key] === undefined ? '…' : (counts[count.key] ?? '—')}
               </span>
               <span className="text-body-sm text-ink-muted">{count.label}</span>
@@ -156,7 +159,7 @@ export default function OverviewPage() {
                   <td className={td}>
                     <Link
                       href={`/admin/enquiries/${e.id}`}
-                      className="font-mono text-link underline"
+                      className="font-mono text-link underline decoration-link/30 underline-offset-4 hover:decoration-link"
                     >
                       {e.reference}
                     </Link>

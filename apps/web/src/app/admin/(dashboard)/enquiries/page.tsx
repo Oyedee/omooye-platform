@@ -142,7 +142,10 @@ function EnquiriesList() {
             {data.map((e) => (
               <tr key={e.id}>
                 <td className={td}>
-                  <Link href={`/admin/enquiries/${e.id}`} className="font-mono text-link underline">
+                  <Link
+                    href={`/admin/enquiries/${e.id}`}
+                    className="font-mono text-link underline decoration-link/30 underline-offset-4 hover:decoration-link"
+                  >
                     {e.reference}
                   </Link>
                 </td>
