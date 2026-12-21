@@ -167,18 +167,4 @@ export class UpdateSettingsDto {
   @Min(6)
   @Max(120)
   customerRetentionMonths?: number;
-
-  /** AM-06 */
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  @Max(365)
-  soldSitemapDays?: number;
-
-  /** AM-06 */
-  @IsOptional()
-  @IsInt()
-  @Min(30)
-  @Max(3650)
-  soldGoneDays?: number;
 }

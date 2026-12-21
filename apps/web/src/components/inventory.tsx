@@ -264,7 +264,7 @@ export async function Inventory({
       <div className="flex flex-col gap-6">
         <p className="font-ui text-label text-ink-muted tabular-nums" aria-live="polite">
           {meta.total === 1 ? '1 car' : `${formatNumber(meta.total)} cars`}
-          {filtered ? ' match your search' : ' for sale'}
+          {filtered ? ' match your search' : ''}
         </p>
         {vehicles.length > 0 ? (
           <VehicleGrid

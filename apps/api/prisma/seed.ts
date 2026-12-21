@@ -45,8 +45,6 @@ const settings: Record<string, unknown> = {
   dealership_address: '16405 Valencia Ave 205, Fontana, CA 92335, USA',
   currency: 'USD',
   customer_retention_months: 24,
-  sold_sitemap_days: 90,
-  sold_gone_days: 180,
   privacy_policy_version: '2026-12-01',
 };
 

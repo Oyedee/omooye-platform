@@ -104,7 +104,6 @@ describe('Content management (CMS-001 to CMS-008)', () => {
       expect(await fields({ socialLinks: { instagram: 'http://insecure.example' } })).toEqual([
         'socialLinks.instagram',
       ]);
-      expect(await fields({ soldSitemapDays: 120, soldGoneDays: 100 })).toEqual(['soldGoneDays']);
       expect(await fields({ privacyPolicyVersion: '2030-01-01' })).toEqual([
         'privacyPolicyVersion',
       ]);

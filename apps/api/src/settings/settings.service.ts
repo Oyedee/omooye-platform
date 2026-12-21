@@ -8,9 +8,6 @@ export const PRIVACY_POLICY_VERSION = '2026-12-01';
 /** The line under the logo until an admin changes it: the registered name is OMO-OYE Enterprise. */
 export const DEFAULT_LOGO_SUBTITLE = { text: 'Enterprise', italic: true } as const;
 
-/** Defaults for settings the seed or an admin may not have set yet. */
-const DEFAULTS = { sold_sitemap_days: 90, sold_gone_days: 180 } as const;
-
 /** Site settings (PRD §12, SiteSetting). Super Admins edit them through AdminSettingsService. */
 @Injectable()
 export class SettingsService {
@@ -48,16 +45,6 @@ export class SettingsService {
       where: { key: 'customer_retention_months' },
     });
     return typeof row?.value === 'number' && row.value > 0 ? row.value : 24;
-  }
-
-  /** AM-06: days after a sale that a vehicle stays in the sitemap, and until its page is gone. */
-  async soldPeriods(): Promise<{ sitemapDays: number; goneDays: number }> {
-    const settings = await this.all();
-    const days = (key: keyof typeof DEFAULTS) => {
-      const value = settings[key];
-      return typeof value === 'number' && value > 0 ? value : DEFAULTS[key];
-    };
-    return { sitemapDays: days('sold_sitemap_days'), goneDays: days('sold_gone_days') };
   }
 
   /** GET /settings/public (API spec §11). Internal settings never leave the API. */

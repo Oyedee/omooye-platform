@@ -40,8 +40,6 @@ interface Settings {
   aboutText: string | null;
   logoSubtitle: { text: string; italic: boolean };
   customerRetentionMonths: number;
-  soldSitemapDays: number;
-  soldGoneDays: number;
   privacyPolicyVersion: string;
   usdRate: RateStatus;
 }
@@ -171,8 +169,6 @@ function SettingsForms({
   const [rate, setRate] = useState('');
   const [periods, setPeriods] = useState({
     customerRetentionMonths: String(settings.customerRetentionMonths),
-    soldSitemapDays: String(settings.soldSitemapDays),
-    soldGoneDays: String(settings.soldGoneDays),
   });
   const status = settings.usdRate;
 
@@ -523,13 +519,11 @@ function SettingsForms({
       </Section>
 
       <Section
-        title="Data and listings"
+        title="Customer data"
         description={`Privacy policy version: ${settings.privacyPolicyVersion}. It changes only when the policy page's text changes.`}
         onSave={() =>
           save({
             customerRetentionMonths: Number(periods.customerRetentionMonths),
-            soldSitemapDays: Number(periods.soldSitemapDays),
-            soldGoneDays: Number(periods.soldGoneDays),
           })
         }
       >
@@ -549,34 +543,6 @@ function SettingsForms({
                 onChange={(e) =>
                   setPeriods({ ...periods, customerRetentionMonths: e.target.value })
                 }
-                className={inputClass}
-              />
-            </Field>
-            <Field
-              label="Sold cars leave the sitemap after (days)"
-              error={error?.fieldError('soldSitemapDays')}
-            >
-              <input
-                type="number"
-                min={1}
-                max={365}
-                required
-                value={periods.soldSitemapDays}
-                onChange={(e) => setPeriods({ ...periods, soldSitemapDays: e.target.value })}
-                className={inputClass}
-              />
-            </Field>
-            <Field
-              label="Sold car pages are removed after (days)"
-              error={error?.fieldError('soldGoneDays')}
-            >
-              <input
-                type="number"
-                min={30}
-                max={3650}
-                required
-                value={periods.soldGoneDays}
-                onChange={(e) => setPeriods({ ...periods, soldGoneDays: e.target.value })}
                 className={inputClass}
               />
             </Field>

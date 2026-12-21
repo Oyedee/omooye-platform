@@ -37,12 +37,12 @@ import type { VehicleDetail } from '@/lib/types';
 
 export const revalidate = 60;
 
-/** Archived, draft and unknown slugs are 404 (the proxy turns long-sold ones into 410). */
+/** Archived, unpublished, draft and unknown slugs are 404. Sold cars stay until archived. */
 const loadVehicle = cache(async (slug: string) => {
   try {
     return await getVehicle(slug);
   } catch (error) {
-    if (error instanceof ApiError && (error.status === 404 || error.status === 410)) notFound();
+    if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   }
 });

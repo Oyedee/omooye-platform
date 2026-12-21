@@ -26,8 +26,6 @@ const KEYS = {
   aboutText: 'about_text',
   logoSubtitle: 'logo_subtitle',
   customerRetentionMonths: 'customer_retention_months',
-  soldSitemapDays: 'sold_sitemap_days',
-  soldGoneDays: 'sold_gone_days',
 } as const satisfies Partial<Record<keyof UpdateSettingsDto, string>>;
 
 const NOTIFIED_KEY = 'usd_rate_stale_notified';
@@ -77,8 +75,6 @@ export class AdminSettingsService {
       aboutText: value<string | null>('about_text', null),
       logoSubtitle: SettingsService.logoSubtitle(all.logo_subtitle),
       customerRetentionMonths: value<number>('customer_retention_months', 24),
-      soldSitemapDays: value<number>('sold_sitemap_days', 90),
-      soldGoneDays: value<number>('sold_gone_days', 180),
       privacyPolicyVersion: value<string>('privacy_policy_version', PRIVACY_POLICY_VERSION),
       usdRate: await this.rateStatus(),
     };
@@ -134,15 +130,6 @@ export class AdminSettingsService {
       values.social_links = Object.fromEntries(
         Object.entries(dto.socialLinks).filter(([, url]) => url),
       );
-    }
-    const current = await this.settings.soldPeriods();
-    const sitemapDays = dto.soldSitemapDays ?? current.sitemapDays;
-    const goneDays = dto.soldGoneDays ?? current.goneDays;
-    if (goneDays <= sitemapDays) {
-      errors.push({
-        field: 'soldGoneDays',
-        message: 'A sold page must stay up longer than it stays in the sitemap',
-      });
     }
     if (errors.length) throw validationFailed(errors);
 
