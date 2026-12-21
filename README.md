@@ -119,9 +119,9 @@ API tests use the `omooye_test` database. Point `DATABASE_URL` at it, or rely on
 
 ## Brand
 
-Colours, type scale, radii and shadows in `apps/web/src/styles/tokens.css` and `globals.css` come from the OMO-OYE Enterprise design system. Logos in `apps/web/public/brand` come from `Brand Design System/Emblem/logo-primary`.
+[DESIGN.md](DESIGN.md) describes the design system: colours, type, depth, shapes and how the main components use them. The tokens live in `apps/web/src/styles/tokens.css` and `globals.css`; brand colours come from the OMO-OYE Enterprise design system. Logos in `apps/web/public/brand` come from `Brand Design System/Emblem/logo-primary`.
 
-The brand typeface, Ogaranya, is not in this repository: its licence forbids redistributing or making the font files downloadable. Rubik stands in. Font files are git-ignored.
+The brand typeface, Ogaranya, is not in this repository: its licence forbids redistributing or making the font files downloadable. Plus Jakarta Sans (headlines and text) stands in, served by `next/font`. Font files are git-ignored.
 
 ## Deployment and security
 

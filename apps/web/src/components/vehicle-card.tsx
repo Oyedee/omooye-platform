@@ -20,8 +20,8 @@ export function VehicleCard({
   whatsappDigits?: string | null;
 }) {
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-lg bg-surface-raised shadow-card transition-shadow hover:shadow-lift">
-      <div className="relative aspect-[4/3] bg-surface-sky">
+    <article className="group relative flex h-full flex-col rounded-xl bg-surface-raised p-2 shadow-card transition-shadow duration-200 ease-out hover:shadow-lift">
+      <div className="photo-edge relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-sunken">
         {vehicle.primaryImage ? (
           <VehicleImage
             src={vehicle.primaryImage.url}
@@ -29,24 +29,28 @@ export function VehicleCard({
             fill
             sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
             priority={priority}
-            className="object-cover"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
           />
         ) : (
           <Car aria-hidden className="absolute inset-0 m-auto size-12 text-border-strong" />
         )}
+        <div className="absolute top-3 left-3">
+          <StatusBadge status={vehicle.availabilityStatus} />
+        </div>
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="text-title">
+      <div className="flex flex-1 flex-col gap-3 px-3 pt-4 pb-3">
+        <div className="flex flex-col gap-1">
+          <h3 className="text-title font-semibold">
             <Link href={`/vehicles/${vehicle.slug}`} className="after:absolute after:inset-0">
               {vehicle.title}
             </Link>
           </h3>
-          <StatusBadge status={vehicle.availabilityStatus} />
+          <p className="text-body-sm text-ink-muted">{vehicleMeta(vehicle)}</p>
         </div>
-        <p className="font-mono text-caption text-ink-muted">{vehicle.stockNumber}</p>
-        <p className="text-body-sm text-ink-muted">{vehicleMeta(vehicle)}</p>
-        <div className="mt-auto flex items-end justify-between gap-3">
+        <p className="w-fit rounded-full bg-surface-sunken px-2 py-0.5 font-mono text-caption text-ink-muted">
+          {vehicle.stockNumber}
+        </p>
+        <div className="mt-auto flex items-end justify-between gap-3 border-t border-border pt-3">
           <Price {...vehicle} />
           {whatsappDigits && vehicle.availabilityStatus !== 'SOLD' && (
             // Above the card's full-size link, so it opens WhatsApp rather than the car page.
@@ -59,7 +63,7 @@ export function VehicleCard({
               placement="LISTING_CARD"
               vehicleId={vehicle.id}
               aria-label={`Ask about the ${vehicle.title} on WhatsApp`}
-              className="relative z-10 flex shrink-0 items-center gap-1 rounded-md border border-border-strong px-3 py-2 font-ui text-label font-semibold hover:border-brand-navy"
+              className="pressable relative z-10 flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-surface-sunken px-4 py-2 font-ui text-label font-semibold hover:bg-brand-navy hover:text-ink-on-navy"
             >
               <MessageCircle aria-hidden size={18} />
               WhatsApp
@@ -81,7 +85,7 @@ export function VehicleGrid({
   whatsappDigits?: string | null;
 }) {
   return (
-    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {vehicles.map((vehicle, index) => (
         <li key={vehicle.id} className="flex">
           <div className="w-full">

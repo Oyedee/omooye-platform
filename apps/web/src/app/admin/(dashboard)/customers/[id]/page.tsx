@@ -101,7 +101,7 @@ export default function CustomerPage() {
                   <td className={td}>
                     <Link
                       href={`/admin/enquiries/${e.id}`}
-                      className="font-mono text-link underline"
+                      className="font-mono text-link underline decoration-link/30 underline-offset-4 hover:decoration-link"
                     >
                       {e.reference}
                     </Link>

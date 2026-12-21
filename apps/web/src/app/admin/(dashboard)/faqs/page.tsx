@@ -70,7 +70,7 @@ export default function FaqsPage() {
   };
 
   const form = (
-    <form onSubmit={save} className="flex flex-col gap-3 rounded-md bg-surface-sky p-4">
+    <form onSubmit={save} className="flex flex-col gap-3 rounded-lg bg-surface-sky/70 p-4">
       <Field label="Question" required error={action.error?.fieldError('question')}>
         <input
           required

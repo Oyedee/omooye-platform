@@ -17,7 +17,7 @@ export const revalidate = 60;
 export default async function AboutPage() {
   const aboutText = (await getSettings())?.aboutText ?? null;
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-12 md:px-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-14 md:px-6 md:py-20">
       <Pill>{brand.descriptor}</Pill>
       <h1 className="font-display text-display-lg">{brand.promise}</h1>
       <div className="flex flex-col gap-4 text-body-lg">

@@ -179,7 +179,7 @@ export function VehicleActions({
 
           {mode === 'reserve' && (
             <form
-              className="flex flex-wrap items-end gap-3 rounded-md bg-surface-sky p-4"
+              className="flex flex-wrap items-end gap-3 rounded-lg bg-surface-sky/70 p-4"
               onSubmit={(e) => {
                 e.preventDefault();
                 void go(
@@ -211,7 +211,7 @@ export function VehicleActions({
 
           {mode === 'sell' && (
             <form
-              className="grid gap-3 rounded-md bg-surface-sky p-4 sm:grid-cols-[auto_1fr_auto] sm:items-end"
+              className="grid gap-3 rounded-lg bg-surface-sky/70 p-4 sm:grid-cols-[auto_1fr_auto] sm:items-end"
               onSubmit={(e) => {
                 e.preventDefault();
                 void go(
@@ -259,7 +259,7 @@ export function VehicleActions({
 
           {mode === 'reverse' && (
             <form
-              className="flex flex-wrap items-end gap-3 rounded-md bg-surface-sky p-4"
+              className="flex flex-wrap items-end gap-3 rounded-lg bg-surface-sky/70 p-4"
               onSubmit={(e) => {
                 e.preventDefault();
                 void go(status({ availabilityStatus: 'AVAILABLE', reason }));

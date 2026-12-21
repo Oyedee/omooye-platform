@@ -141,8 +141,11 @@ export function ImageManager({
       {images.length > 0 && (
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {images.map((image, index) => (
-            <li key={image.id} className="flex flex-col gap-2 rounded-md border border-border p-2">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-sm bg-surface-sky">
+            <li
+              key={image.id}
+              className="flex flex-col gap-2 rounded-lg bg-surface p-2 shadow-card"
+            >
+              <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-surface-sunken">
                 {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary thumbnail */}
                 <img
                   src={image.thumbnailUrl}
@@ -245,7 +248,7 @@ export function ImageManager({
             />
             <label
               htmlFor="photo-upload"
-              className={`${busy ? 'pointer-events-none opacity-50' : ''} inline-flex cursor-pointer items-center gap-2 rounded-md border border-border-strong px-4 py-2.5 font-ui text-label font-semibold hover:border-ink`}
+              className={`${busy ? 'pointer-events-none opacity-50' : ''} inline-flex cursor-pointer items-center gap-2 pressable min-h-11 rounded-full bg-surface px-5 py-2.5 font-ui text-label font-semibold shadow-card hover:shadow-lift`}
             >
               <ImagePlus aria-hidden size={18} />
               Upload photos

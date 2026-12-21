@@ -99,7 +99,10 @@ export default function EnquiryPage() {
         <div className="flex flex-col gap-6">
           <Card title="Customer">
             <p className="text-title">
-              <Link href={`/admin/customers/${e.customer.id}`} className="text-link underline">
+              <Link
+                href={`/admin/customers/${e.customer.id}`}
+                className="text-link underline decoration-link/30 underline-offset-4 hover:decoration-link"
+              >
                 {e.customer.fullName}
               </Link>
             </p>
@@ -107,7 +110,7 @@ export default function EnquiryPage() {
               <div className="flex flex-wrap gap-2">
                 <a
                   href={`tel:${e.customer.phone}`}
-                  className="inline-flex items-center gap-2 rounded-md border border-border-strong px-3 py-1.5 font-ui text-body-sm font-semibold"
+                  className="inline-flex items-center gap-2 pressable rounded-full bg-surface px-3.5 py-1.5 font-ui text-body-sm font-semibold shadow-card hover:shadow-lift"
                 >
                   <Phone aria-hidden size={16} /> {e.customer.phone}
                 </a>
@@ -115,14 +118,14 @@ export default function EnquiryPage() {
                   href={`https://wa.me/${phoneDigits}`}
                   target="_blank"
                   rel="noopener"
-                  className="inline-flex items-center gap-2 rounded-md border border-border-strong px-3 py-1.5 font-ui text-body-sm font-semibold"
+                  className="inline-flex items-center gap-2 pressable rounded-full bg-surface px-3.5 py-1.5 font-ui text-body-sm font-semibold shadow-card hover:shadow-lift"
                 >
                   <MessageCircle aria-hidden size={16} /> WhatsApp
                 </a>
                 {e.customer.email && (
                   <a
                     href={`mailto:${e.customer.email}`}
-                    className="inline-flex items-center rounded-md border border-border-strong px-3 py-1.5 font-ui text-body-sm font-semibold"
+                    className="inline-flex items-center pressable rounded-full bg-surface px-3.5 py-1.5 font-ui text-body-sm font-semibold shadow-card hover:shadow-lift"
                   >
                     {e.customer.email}
                   </a>
@@ -166,7 +169,10 @@ export default function EnquiryPage() {
             {e.vehicle && (
               <p className="text-body-sm">
                 About{' '}
-                <Link href={`/admin/vehicles/${e.vehicle.id}`} className="text-link underline">
+                <Link
+                  href={`/admin/vehicles/${e.vehicle.id}`}
+                  className="text-link underline decoration-link/30 underline-offset-4 hover:decoration-link"
+                >
                   {e.vehicle.title}
                 </Link>{' '}
                 (<span className="font-mono">{e.vehicle.stockNumber}</span>)
@@ -179,7 +185,7 @@ export default function EnquiryPage() {
             {e.notes.length === 0 && <p className="text-body-sm text-ink-muted">No notes yet.</p>}
             <ul className="flex flex-col gap-3">
               {e.notes.map((n) => (
-                <li key={n.id} className="rounded-md bg-surface-sky p-3">
+                <li key={n.id} className="rounded-lg bg-surface-sky/70 p-3">
                   <p className="text-body whitespace-pre-line">{n.content}</p>
                   <p className="mt-1 text-caption text-ink-muted">
                     {n.author.name} · {dateTime(n.createdAt)}

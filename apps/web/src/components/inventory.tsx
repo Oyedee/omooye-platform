@@ -1,10 +1,11 @@
-import { SearchX, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, SearchX, SlidersHorizontal } from 'lucide-react';
 import Link from 'next/link';
 import { ApiError, getMake, getMakes, getSettings, getVehicles } from '@/lib/api';
 import { contactFrom } from '@/lib/site';
 import { formatNumber } from '@/lib/format';
 import type { Category } from '@/lib/types';
 import { buttonClass } from './button';
+import { controlClass, fieldClass } from './form-styles';
 import { VehicleGrid } from './vehicle-card';
 
 export type SearchParams = Record<string, string | string[] | undefined>;
@@ -71,9 +72,8 @@ export function toQuery(params: SearchParams, fixed: Record<string, string> = {}
   return query;
 }
 
-const field = 'flex flex-col gap-1 font-ui text-label font-semibold';
-const control =
-  'rounded-md border border-border-strong bg-surface px-3 py-2 font-sans text-body font-normal';
+const field = fieldClass;
+const control = controlClass;
 
 function Select({
   name,
@@ -221,33 +221,52 @@ export async function Inventory({
         options={CUSTOMS}
       />
       <Select name="sort" label="Sort by" value={current.sort} options={SORTS} any="Newest first" />
-      <button type="submit" className={buttonClass('primary')}>
-        Show cars
-      </button>
-      {filtered && (
-        <Link href={basePath} className="text-center font-ui text-label text-link underline">
-          Clear filters
-        </Link>
-      )}
+      <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-col gap-2 rounded-b-xl bg-surface/95 p-5 pt-3 backdrop-blur-sm">
+        <button type="submit" className={buttonClass('primary')}>
+          Show cars
+        </button>
+        {filtered && (
+          <Link
+            href={basePath}
+            className="rounded-full py-2 text-center font-ui text-label font-semibold text-link hover:bg-surface-sunken"
+          >
+            Clear filters
+          </Link>
+        )}
+      </div>
     </form>
   );
 
   return (
     <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
       {/* Collapsed behind a button on small screens, always open beside the results on desktop. */}
-      <details className="rounded-lg border border-border p-4 lg:hidden">
-        <summary className="flex cursor-pointer list-none items-center gap-2 font-ui text-label font-semibold [&::-webkit-details-marker]:hidden">
-          <SlidersHorizontal aria-hidden size={18} />
-          {filtered ? 'Change filters' : 'Filter and sort'}
+      <details className="group rounded-xl bg-surface shadow-card lg:hidden">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-5 py-3 font-ui text-label font-semibold [&::-webkit-details-marker]:hidden">
+          <span className="flex items-center gap-2">
+            <SlidersHorizontal aria-hidden size={18} />
+            {filtered ? 'Change filters' : 'Filter and sort'}
+          </span>
+          <ChevronDown
+            aria-hidden
+            size={18}
+            className="transition-transform duration-200 ease-out group-open:rotate-180"
+          />
         </summary>
-        <div className="mt-4">{filterForm}</div>
+        <div className="border-t border-border p-5">{filterForm}</div>
       </details>
-      <aside aria-label="Filters" className="hidden self-start lg:block">
+      <aside
+        aria-label="Filters"
+        className="hidden self-start rounded-xl bg-surface p-5 shadow-card lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto"
+      >
+        <p className="mb-4 flex items-center gap-2 font-ui text-label font-semibold">
+          <SlidersHorizontal aria-hidden size={18} />
+          Filter and sort
+        </p>
         {filterForm}
       </aside>
 
       <div className="flex flex-col gap-6">
-        <p className="text-body text-ink-muted" aria-live="polite">
+        <p className="font-ui text-label text-ink-muted tabular-nums" aria-live="polite">
           {meta.total === 1 ? '1 car' : `${formatNumber(meta.total)} cars`}
           {filtered ? ' match your search' : ' for sale'}
         </p>
@@ -258,15 +277,17 @@ export async function Inventory({
             whatsappDigits={whatsappDigits}
           />
         ) : (
-          <div className="flex flex-col items-start gap-3 rounded-lg bg-surface-sky p-8">
-            <SearchX aria-hidden size={28} className="text-ink-muted" />
+          <div className="flex flex-col items-start gap-3 rounded-xl bg-surface p-8 shadow-card">
+            <span className="grid size-12 place-items-center rounded-full bg-surface-sky text-link">
+              <SearchX aria-hidden size={22} />
+            </span>
             <h2 className="text-title">No cars match that search</h2>
             <p className="max-w-prose text-body text-ink-muted">
               Try a wider price range or fewer filters. We also buy to order at Copart, IAA and
               Manheim: call us with the car you want and we&apos;ll find it.
             </p>
             {filtered && (
-              <Link href={basePath} className="font-ui text-label text-link underline">
+              <Link href={basePath} className={buttonClass('outline')}>
                 See every car for sale
               </Link>
             )}
@@ -304,7 +325,7 @@ function Pagination({
       ) : (
         <span />
       )}
-      <span className="text-body-sm text-ink-muted">
+      <span className="text-body-sm text-ink-muted tabular-nums">
         Page {meta.page} of {meta.totalPages}
       </span>
       {meta.page < meta.totalPages ? (

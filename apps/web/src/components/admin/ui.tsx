@@ -4,22 +4,24 @@ import { CircleAlert, CircleCheck, TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
 import { type ComponentProps, type ReactNode, cloneElement, isValidElement, useId } from 'react';
 import type { AdminApiError, PageMeta } from '@/lib/admin/client';
+import { controlClass } from '../form-styles';
 
 /* Buttons. One primary per screen; secondary actions are navy, outline or danger. */
 
 type Variant = 'primary' | 'navy' | 'outline' | 'danger' | 'ghost';
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-action text-on-action hover:bg-action-hover',
-  navy: 'bg-brand-navy text-ink-on-navy hover:bg-navy-500',
-  outline: 'border border-border-strong bg-surface text-ink hover:border-ink',
-  danger: 'border border-danger bg-surface text-danger hover:bg-danger hover:text-white',
-  ghost: 'text-link hover:underline',
+  primary:
+    'bg-action text-on-action shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_2px_rgba(176,22,0,0.35)] hover:bg-action-hover',
+  navy: 'bg-brand-navy text-ink-on-navy shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-navy-500',
+  outline: 'bg-surface text-ink shadow-card hover:shadow-lift',
+  danger: 'bg-surface text-danger shadow-card hover:bg-danger hover:text-white',
+  ghost: 'text-link hover:bg-surface-sunken',
 };
 
 export function btn(variant: Variant = 'outline', size: 'sm' | 'md' = 'md') {
   return [
-    'inline-flex items-center justify-center gap-2 rounded-md font-ui font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-    size === 'sm' ? 'px-3 py-1.5 text-body-sm' : 'px-4 py-2.5 text-label',
+    'pressable inline-flex items-center justify-center gap-2 rounded-full font-ui font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50',
+    size === 'sm' ? 'min-h-9 px-3.5 py-1.5 text-body-sm' : 'min-h-11 px-5 py-2.5 text-label',
     VARIANTS[variant],
   ].join(' ');
 }
@@ -45,8 +47,7 @@ export function ButtonLink({
 
 /* Form fields. `error` comes from the API's field errors. */
 
-export const inputClass =
-  'w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-body aria-[invalid=true]:border-danger disabled:bg-surface-sky';
+export const inputClass = controlClass;
 
 export function Field({
   label,
@@ -75,7 +76,7 @@ export function Field({
       })
     : children;
   return (
-    <div className={`flex flex-col gap-1 ${className}`}>
+    <div className={`flex flex-col gap-1.5 ${className}`}>
       <label htmlFor={id} className="font-ui text-label font-semibold">
         {label}
         {required && <span className="text-danger"> *</span>}
@@ -97,8 +98,8 @@ export function Field({
 
 export function Checkbox({ label, ...props }: ComponentProps<'input'> & { label: ReactNode }) {
   return (
-    <label className="flex items-center gap-2 text-body">
-      <input type="checkbox" className="size-4" {...props} />
+    <label className="flex min-h-11 items-center gap-2.5 text-body">
+      <input type="checkbox" className="size-4 accent-brand-navy" {...props} />
       {label}
     </label>
   );
@@ -114,14 +115,26 @@ export function Notice({
   children: ReactNode;
 }) {
   const style = {
-    error: { cls: 'border-danger text-danger', Icon: CircleAlert, role: 'alert' as const },
-    success: { cls: 'border-success text-success', Icon: CircleCheck, role: 'status' as const },
-    warning: { cls: 'border-warning text-warning', Icon: TriangleAlert, role: 'status' as const },
+    error: {
+      cls: 'bg-danger-soft text-danger ring-danger/20',
+      Icon: CircleAlert,
+      role: 'alert' as const,
+    },
+    success: {
+      cls: 'bg-success-soft text-success ring-success/20',
+      Icon: CircleCheck,
+      role: 'status' as const,
+    },
+    warning: {
+      cls: 'bg-warning-soft text-warning ring-warning/20',
+      Icon: TriangleAlert,
+      role: 'status' as const,
+    },
   }[tone];
   return (
     <div
       role={style.role}
-      className={`flex items-start gap-2 rounded-md border bg-surface p-3 text-body ${style.cls}`}
+      className={`flex items-start gap-2.5 rounded-lg p-4 text-body ring-1 ${style.cls}`}
     >
       <style.Icon aria-hidden size={20} className="mt-0.5 shrink-0" />
       <div className="text-ink">{children}</div>
@@ -147,16 +160,17 @@ export function Badge({
   children: ReactNode;
 }) {
   const tones = {
-    neutral: 'border-border-strong text-ink-muted',
-    success: 'border-success text-success',
-    warning: 'border-warning text-warning',
-    danger: 'border-danger text-danger',
-    info: 'border-link text-link',
+    neutral: 'bg-surface-sunken text-ink-muted',
+    success: 'bg-success-soft text-success',
+    warning: 'bg-warning-soft text-warning',
+    danger: 'bg-danger-soft text-danger',
+    info: 'bg-surface-sky text-link',
   };
   return (
     <span
-      className={`inline-flex items-center rounded-sm border px-2 py-0.5 font-ui text-caption font-semibold tracking-wide whitespace-nowrap uppercase ${tones[tone]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-ui text-caption font-semibold whitespace-nowrap ${tones[tone]}`}
     >
+      <span aria-hidden className="size-1.5 rounded-full bg-current" />
       {children}
     </span>
   );
@@ -177,7 +191,7 @@ export function PageHeader({
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex flex-col gap-1">
         <h1 className="font-display text-headline">{title}</h1>
-        {description && <p className="text-body text-ink-muted">{description}</p>}
+        {description && <p className="max-w-prose text-body text-ink-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -197,11 +211,11 @@ export function Card({
 }) {
   return (
     <section
-      className={`flex flex-col gap-4 rounded-lg border border-border bg-surface-raised p-5 ${className}`}
+      className={`flex flex-col gap-4 rounded-xl bg-surface-raised p-5 shadow-card md:p-6 ${className}`}
     >
       {(title || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {title && <h2 className="text-title">{title}</h2>}
+          {title && <h2 className="text-title font-semibold">{title}</h2>}
           {actions}
         </div>
       )}
@@ -210,30 +224,41 @@ export function Card({
   );
 }
 
+/** A skeleton of the content to come; the label is read out to screen readers. */
 export function Loading({ label = 'Loading…' }: { label?: string }) {
   return (
-    <p role="status" className="py-8 text-center text-body text-ink-muted">
-      {label}
-    </p>
+    <div role="status" className="flex flex-col gap-3 py-4">
+      <span className="sr-only">{label}</span>
+      {[100, 92, 96, 70].map((width, i) => (
+        <div
+          key={i}
+          aria-hidden
+          style={{ width: `${width}%` }}
+          className="h-10 animate-pulse rounded-lg bg-surface-sunken motion-reduce:animate-none"
+        />
+      ))}
+    </div>
   );
 }
 
 export function Empty({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-lg bg-surface-sky p-8 text-center text-body text-ink-muted">{children}</p>
+    <p className="rounded-xl border border-dashed border-border-strong/50 bg-surface p-10 text-center text-body text-ink-muted">
+      {children}
+    </p>
   );
 }
 
 /* Tables */
 
 export const th =
-  'px-3 py-2 text-left font-ui text-caption font-semibold tracking-wide text-ink-muted uppercase';
-export const td = 'px-3 py-3 align-top text-body-sm';
+  'bg-surface-sunken/60 px-4 py-2.5 text-left font-ui text-caption font-semibold text-ink-muted';
+export const td = 'px-4 py-3.5 align-top text-body-sm tabular-nums';
 
 export function Table({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
-      <table className="w-full min-w-[640px] border-collapse [&_tbody_tr]:border-t [&_tbody_tr]:border-border [&_tbody_tr:hover]:bg-surface-sky">
+    <div className="overflow-x-auto rounded-xl bg-surface shadow-card">
+      <table className="w-full min-w-[640px] border-collapse [&_tbody_tr]:border-t [&_tbody_tr]:border-border [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-surface-sky/60">
         {children}
       </table>
     </div>
@@ -247,7 +272,7 @@ export function Pagination({ meta, onPage }: { meta?: PageMeta; onPage: (page: n
       <Button size="sm" disabled={meta.page <= 1} onClick={() => onPage(meta.page - 1)}>
         Previous
       </Button>
-      <span className="text-body-sm text-ink-muted">
+      <span className="text-body-sm text-ink-muted tabular-nums">
         Page {meta.page} of {meta.totalPages} · {meta.total} in all
       </span>
       <Button
