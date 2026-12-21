@@ -2,6 +2,7 @@ import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsEmail,
   IsInt,
   IsNumber,
@@ -65,6 +66,18 @@ export class HomepageHero {
   subheadline?: string;
 }
 
+/** The small line under the logo, e.g. "Enterprise", to match the registered business name. */
+export class LogoSubtitle {
+  @Transform(trim)
+  @IsString()
+  @MinLength(1, { message: 'Write the text to show under the logo' })
+  @MaxLength(40, { message: 'Keep it under 40 characters' })
+  text!: string;
+
+  @IsBoolean()
+  italic!: boolean;
+}
+
 /**
  * PATCH /admin/settings (CMS-001, CMS-002, CMS-005, CMS-008). Send only what changes; null
  * clears an optional setting. The privacy policy version follows the code, not this form.
@@ -124,6 +137,13 @@ export class UpdateSettingsDto {
   @ValidateNested()
   @Type(() => HomepageHero)
   homepageHero?: HomepageHero | null;
+
+  /** null goes back to the default, "Enterprise" in italics. */
+  @IsOptional()
+  @unlessNull<UpdateSettingsDto>('logoSubtitle')
+  @ValidateNested()
+  @Type(() => LogoSubtitle)
+  logoSubtitle?: LogoSubtitle | null;
 
   /** The About page's text; paragraphs separated by blank lines. */
   @IsOptional()

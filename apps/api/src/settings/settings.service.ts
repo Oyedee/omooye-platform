@@ -5,6 +5,9 @@ import { freshRate, type UsdRate } from './pricing.js';
 /** The version of the privacy policy page on the website (apps/web/src/app/(public)/privacy). */
 export const PRIVACY_POLICY_VERSION = '2026-12-01';
 
+/** The line under the logo until an admin changes it: the registered name is OMO-OYE Enterprise. */
+export const DEFAULT_LOGO_SUBTITLE = { text: 'Enterprise', italic: true } as const;
+
 /** Defaults for settings the seed or an admin may not have set yet. */
 const DEFAULTS = { sold_sitemap_days: 90, sold_gone_days: 180 } as const;
 
@@ -12,6 +15,14 @@ const DEFAULTS = { sold_sitemap_days: 90, sold_gone_days: 180 } as const;
 @Injectable()
 export class SettingsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  /** The logo subtitle as saved, or the default. */
+  static logoSubtitle(value: unknown): { text: string; italic: boolean } {
+    const v = value as { text?: unknown; italic?: unknown } | null | undefined;
+    return typeof v?.text === 'string' && v.text.trim()
+      ? { text: v.text, italic: v.italic === true }
+      : { ...DEFAULT_LOGO_SUBTITLE };
+  }
 
   async all(): Promise<Record<string, unknown>> {
     const rows = await this.prisma.siteSetting.findMany();
@@ -65,6 +76,7 @@ export class SettingsService {
       socialLinks: settings.social_links ?? {},
       homepageHero: settings.homepage_hero ?? null,
       aboutText: text('about_text'),
+      logoSubtitle: SettingsService.logoSubtitle(settings.logo_subtitle),
       currency: 'USD',
       usdRate: rate ? { rate: rate.rate, setAt: rate.setAt.toISOString() } : null,
       privacyPolicyVersion: text('privacy_policy_version'),

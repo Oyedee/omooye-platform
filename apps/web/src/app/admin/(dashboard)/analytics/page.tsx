@@ -30,6 +30,7 @@ import {
   type EnquiryType,
 } from '@/lib/admin/types';
 import { useAdminData } from '@/lib/admin/use-api';
+import { conditionLabel } from '@/lib/format';
 
 interface Overview {
   vehicles: { onSale: number; reserved: number; soldInRange: number };
@@ -90,11 +91,7 @@ const PRESETS = [
   { label: '90 days', days: 90 },
   { label: '12 months', days: 365 },
 ];
-const CONDITION: Record<string, string> = {
-  BRAND_NEW: 'Brand new',
-  FOREIGN_USED: 'Foreign used',
-  LOCALLY_USED: 'Nigerian used',
-};
+const CONDITION: Record<string, string> = conditionLabel;
 const PLACEMENT: Record<string, string> = {
   HOMEPAGE: 'Homepage',
   LISTING_CARD: 'Listing cards',

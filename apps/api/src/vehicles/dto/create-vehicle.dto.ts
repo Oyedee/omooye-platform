@@ -25,6 +25,7 @@ import {
   MileageUnit,
   RegistrationStatus,
   VehicleCondition,
+  VehicleSource,
 } from '../../generated/prisma/client.js';
 
 export const PRICE_INCLUDES = [
@@ -85,6 +86,11 @@ export class CreateVehicleDto {
 
   @IsEnum(VehicleCondition)
   condition!: VehicleCondition;
+
+  /** Where the dealership bought it. Optional; null clears it. */
+  @IsOptional()
+  @IsEnum(VehicleSource)
+  source?: VehicleSource | null;
 
   /** VIN or chassis number. Optional on a draft, required to publish (BR-016). */
   @IsOptional()

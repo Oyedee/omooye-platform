@@ -7,7 +7,7 @@ import { brand } from '@/lib/brand';
 export const metadata: Metadata = {
   title: 'About us',
   description:
-    'OMO-OYE Enterprise buys cars at US auctions (Copart, IAA, Manheim) and ships cars, goods and luggage from Fontana, California to Nigeria.',
+    'OMO-OYE Enterprise buys cars at US auctions (Copart, IAA, Manheim) and ships from the USA to Nigeria by container and RORO.',
   alternates: { canonical: '/about' },
 };
 
@@ -31,9 +31,9 @@ export default async function AboutPage() {
         ) : (
           <>
             <p>
-              {brand.name} buys cars at the big American auctions, Copart, IAA and Manheim, sells
-              them, and ships cars, goods and luggage from our base in Fontana, California to
-              Nigeria.
+              {brand.name} buys cars at the big American auctions, Copart, IAA and Manheim, and
+              sells them at home and for export. We pick up and deliver across the USA, and ship to
+              Nigeria by container from California or Georgia, or by RORO from any US coast.
             </p>
             <p>
               Buying a car from 7,000 miles away takes trust, so we keep things specific. Every

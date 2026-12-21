@@ -2,7 +2,7 @@ import { ChevronDown, SearchX, SlidersHorizontal } from 'lucide-react';
 import Link from 'next/link';
 import { ApiError, getMake, getMakes, getSettings, getVehicles } from '@/lib/api';
 import { contactFrom } from '@/lib/site';
-import { formatNumber } from '@/lib/format';
+import { conditionLabel, formatNumber } from '@/lib/format';
 import type { Category } from '@/lib/types';
 import { buttonClass } from './button';
 import { controlClass, fieldClass } from './form-styles';
@@ -37,11 +37,7 @@ const SORTS = [
   ['year_desc', 'Newest model year'],
 ] as const;
 
-const CONDITIONS = [
-  ['BRAND_NEW', 'Brand new'],
-  ['FOREIGN_USED', 'Foreign used'],
-  ['LOCALLY_USED', 'Nigerian used'],
-] as const;
+const CONDITIONS = Object.entries(conditionLabel);
 
 const TRANSMISSIONS = [
   ['AUTOMATIC', 'Automatic'],

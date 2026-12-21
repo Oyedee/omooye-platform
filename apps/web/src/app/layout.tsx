@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: '%s · OMO-OYE Enterprise',
   },
   description:
-    'OMO-OYE Enterprise buys cars at US auctions and delivers them home to Nigeria. Auto dealership, shipping, luggage cargo.',
+    'OMO-OYE Enterprise buys cars at US auctions and delivers them home to Nigeria. Auto sales, moving, and exporting.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

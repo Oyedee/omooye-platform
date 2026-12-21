@@ -17,6 +17,7 @@ import { brand } from '@/lib/brand';
 import {
   conditionLabel,
   customsLabel,
+  sourceLabel,
   formatDate,
   formatMileage,
   formatNgn,
@@ -92,10 +93,11 @@ function structuredData(v: VehicleDetail) {
     brand: { '@type': 'Brand', name: v.make.name },
     model: v.model.name,
     vehicleModelDate: String(v.year),
-    itemCondition:
-      v.condition === 'BRAND_NEW'
-        ? 'https://schema.org/NewCondition'
-        : 'https://schema.org/UsedCondition',
+    itemCondition: {
+      NEW_ZERO_MILES: 'https://schema.org/NewCondition',
+      USED_CLEAN: 'https://schema.org/UsedCondition',
+      SALVAGE: 'https://schema.org/DamagedCondition',
+    }[v.condition],
     ...(v.mileage !== null && {
       mileageFromOdometer: {
         '@type': 'QuantitativeValue',
@@ -332,6 +334,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
               ['Model', v.model.name],
               ['Year', String(v.year)],
               ['Condition', conditionLabel[v.condition]],
+              ['Source', v.source ? sourceLabel[v.source] : null],
               ['Mileage', formatMileage(v)],
               ['Transmission', titleCase(v.transmission)],
               ['Fuel', titleCase(v.fuelType)],

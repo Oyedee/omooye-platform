@@ -21,6 +21,7 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useSession } from '@/lib/admin/session';
 import { ROLE_LABEL, type Role } from '@/lib/admin/types';
+import { MobileMenu } from '@/components/mobile-menu';
 
 const ALL: Role[] = ['SUPER_ADMIN', 'INVENTORY_MANAGER', 'SALES_REPRESENTATIVE'];
 
@@ -146,7 +147,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         {account}
       </aside>
 
-      <details className="group sticky top-0 z-30 border-b border-border bg-canvas/90 backdrop-blur-md lg:hidden">
+      <MobileMenu className="group sticky top-0 z-30 border-b border-border bg-canvas/90 backdrop-blur-md lg:hidden">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between px-4 py-2 font-ui text-label font-semibold [&::-webkit-details-marker]:hidden">
           <span className="flex items-center gap-2">
             <Image
@@ -167,7 +168,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           {links}
           {account}
         </nav>
-      </details>
+      </MobileMenu>
 
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">
         {children}

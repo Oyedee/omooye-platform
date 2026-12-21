@@ -1,6 +1,7 @@
 'use client';
 
 import { Plus, Trash2 } from 'lucide-react';
+import Image from 'next/image';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import {
   Button,
@@ -37,6 +38,7 @@ interface Settings {
   socialLinks: Record<string, string>;
   homepageHero: { headline: string; subheadline?: string } | null;
   aboutText: string | null;
+  logoSubtitle: { text: string; italic: boolean };
   customerRetentionMonths: number;
   soldSitemapDays: number;
   soldGoneDays: number;
@@ -165,6 +167,7 @@ function SettingsForms({
     subheadline: settings.homepageHero?.subheadline ?? '',
   });
   const [about, setAbout] = useState(settings.aboutText ?? '');
+  const [subtitle, setSubtitle] = useState(settings.logoSubtitle);
   const [rate, setRate] = useState('');
   const [periods, setPeriods] = useState({
     customerRetentionMonths: String(settings.customerRetentionMonths),
@@ -404,6 +407,62 @@ function SettingsForms({
       </Section>
 
       <Section
+        title="Name under the logo"
+        description="A small line under the OMO-OYE logo in the website header, so the name matches the seller's permit and licences. Leave it empty to go back to “Enterprise” in italics."
+        onSave={() =>
+          save({
+            logoSubtitle: subtitle.text.trim()
+              ? { text: subtitle.text.trim(), italic: subtitle.italic }
+              : null,
+          })
+        }
+      >
+        {(error) => (
+          <div className="flex flex-col gap-4">
+            <Field
+              label="Text"
+              hint="Up to 40 characters, for example Enterprise."
+              error={error?.fieldError('logoSubtitle.text')}
+            >
+              <input
+                maxLength={40}
+                value={subtitle.text}
+                placeholder="Enterprise"
+                onChange={(e) => setSubtitle({ ...subtitle, text: e.target.value })}
+                className={`${inputClass} max-w-sm`}
+              />
+            </Field>
+            <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3 font-ui text-label">
+              <input
+                type="checkbox"
+                checked={subtitle.italic}
+                onChange={(e) => setSubtitle({ ...subtitle, italic: e.target.checked })}
+                className="size-5 accent-brand-navy"
+              />
+              Show in italics
+            </label>
+            <div className="flex w-fit flex-col items-center rounded-lg bg-surface-sunken px-6 py-4">
+              <span className="font-ui text-caption font-semibold text-ink-subtle">Preview</span>
+              <Image
+                src="/brand/omooye-logo-compact.png"
+                alt=""
+                width={105}
+                height={64}
+                className="mt-2 h-14 w-auto"
+              />
+              <span
+                className={`mt-1 font-ui text-caption leading-none font-medium tracking-wide text-ink-subtle ${
+                  !subtitle.text.trim() || subtitle.italic ? 'italic' : ''
+                }`}
+              >
+                {subtitle.text.trim() || 'Enterprise'}
+              </span>
+            </div>
+          </div>
+        )}
+      </Section>
+
+      <Section
         title="Homepage hero"
         description="The big headline at the top of the homepage. Leave it empty to use the standard wording."
         onSave={() =>
@@ -421,7 +480,7 @@ function SettingsForms({
           <div className="flex flex-col gap-4">
             <Field
               label="Headline"
-              hint="Up to 80 characters. Shown in capitals."
+              hint="Up to 80 characters."
               error={error?.fieldError('homepageHero.headline')}
             >
               <input

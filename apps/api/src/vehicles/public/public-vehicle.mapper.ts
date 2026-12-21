@@ -48,6 +48,7 @@ export function toPublicDetail(v: PublicDetailRecord, rate: UsdRate | null) {
   return {
     ...toPublicCard({ ...rest, images: primary ? [primary] : [] }, rate),
     vinLast6: vinLastSix(v.vin),
+    source: v.source,
     customsStatus: v.customsStatus,
     registrationStatus: v.registrationStatus,
     platesIncluded: v.platesIncluded,
