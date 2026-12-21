@@ -18,9 +18,16 @@ enum AdminRole {
 }
 
 enum VehicleCondition {
-  BRAND_NEW
-  FOREIGN_USED
-  LOCALLY_USED
+  NEW_ZERO_MILES // New, zero miles
+  USED_CLEAN // Used, clean, with no salvage history
+  SALVAGE
+}
+
+/// Where the dealership bought the vehicle.
+enum VehicleSource {
+  DEALERSHIP // Dealership or manufacturer
+  AUCTION
+  INDIVIDUAL
 }
 
 enum ListingStatus {
@@ -199,6 +206,7 @@ model Vehicle {
   priceNegotiable    Boolean            @default(false) @map("price_negotiable")
   priceIncludes      String[]           @default([]) @map("price_includes")
   condition          VehicleCondition
+  source             VehicleSource?
   vin                String?            @db.VarChar(30)
   customsStatus      CustomsStatus      @map("customs_status")
   registrationStatus RegistrationStatus @map("registration_status")

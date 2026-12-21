@@ -78,7 +78,7 @@ Enquiries: phone numbers are stored in E.164 (Nigerian local numbers become +234
 
 - Prices are in USD. The naira equivalent appears only when a Super Admin set the exchange rate (Dashboard → Settings) in the last 7 days. After that the dashboard shows a warning, and a daily job at 07:00 Lagos time emails the Super Admins once.
 - WhatsApp buttons (home, listing cards, vehicle and contact pages) appear once `whatsapp_number` is set; until then pages offer the phone number. Clicks are counted as analytics events, never as enquiries.
-- Sold cars keep their page with a Sold banner. After `sold_sitemap_days` (90) they leave the sitemap; after `sold_gone_days` (180) `src/proxy.ts` answers 410 Gone.
+- Sold cars stay on the website, marked Sold: in the listings (after the cars on sale), on their own page and in the sitemap. Only unpublishing or archiving takes a car off the site. Featured cars, "recently added" and "similar cars" show cars on sale only.
 - Page-weight budget (AM-08): `pnpm --filter @omooye/web check:page-weight <vehicle page URL>`. CI runs it against a seeded car.
 
 ## Dashboard

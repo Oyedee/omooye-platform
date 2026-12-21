@@ -1,4 +1,10 @@
-import type { Condition, CustomsStatus, RegistrationStatus, VehicleCard } from './types';
+import type {
+  Condition,
+  CustomsStatus,
+  RegistrationStatus,
+  VehicleCard,
+  VehicleSource,
+} from './types';
 
 const usd = new Intl.NumberFormat('en-US', {
   style: 'currency',
@@ -30,9 +36,15 @@ export function formatMileage(v: Pick<VehicleCard, 'mileage' | 'mileageUnit' | '
 }
 
 export const conditionLabel: Record<Condition, string> = {
-  BRAND_NEW: 'Brand new',
-  FOREIGN_USED: 'Foreign used',
-  LOCALLY_USED: 'Nigerian used',
+  NEW_ZERO_MILES: 'New, zero miles',
+  USED_CLEAN: 'Used, no salvage history',
+  SALVAGE: 'Salvage',
+};
+
+export const sourceLabel: Record<VehicleSource, string> = {
+  DEALERSHIP: 'Dealership or manufacturer',
+  AUCTION: 'Auction',
+  INDIVIDUAL: 'Individual',
 };
 
 export const customsLabel: Record<CustomsStatus, string> = {
@@ -60,7 +72,7 @@ export function titleCase(value: string | null) {
   return lower.charAt(0).toUpperCase() + lower.slice(1);
 }
 
-/** "Foreign used · Automatic · 32,000 mi (51,499 km)" */
+/** "Used, no salvage history · Automatic · 32,000 mi (51,499 km)" */
 export function vehicleMeta(v: VehicleCard) {
   return [conditionLabel[v.condition], titleCase(v.transmission), formatMileage(v)]
     .filter(Boolean)

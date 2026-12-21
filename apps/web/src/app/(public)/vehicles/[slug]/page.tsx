@@ -17,6 +17,7 @@ import { brand } from '@/lib/brand';
 import {
   conditionLabel,
   customsLabel,
+  sourceLabel,
   formatDate,
   formatMileage,
   formatNgn,
@@ -36,12 +37,12 @@ import type { VehicleDetail } from '@/lib/types';
 
 export const revalidate = 60;
 
-/** Archived, draft and unknown slugs are 404 (the proxy turns long-sold ones into 410). */
+/** Archived, unpublished, draft and unknown slugs are 404. Sold cars stay until archived. */
 const loadVehicle = cache(async (slug: string) => {
   try {
     return await getVehicle(slug);
   } catch (error) {
-    if (error instanceof ApiError && (error.status === 404 || error.status === 410)) notFound();
+    if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   }
 });
@@ -92,10 +93,11 @@ function structuredData(v: VehicleDetail) {
     brand: { '@type': 'Brand', name: v.make.name },
     model: v.model.name,
     vehicleModelDate: String(v.year),
-    itemCondition:
-      v.condition === 'BRAND_NEW'
-        ? 'https://schema.org/NewCondition'
-        : 'https://schema.org/UsedCondition',
+    itemCondition: {
+      NEW_ZERO_MILES: 'https://schema.org/NewCondition',
+      USED_CLEAN: 'https://schema.org/UsedCondition',
+      SALVAGE: 'https://schema.org/DamagedCondition',
+    }[v.condition],
     ...(v.mileage !== null && {
       mileageFromOdometer: {
         '@type': 'QuantitativeValue',
@@ -332,6 +334,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
               ['Model', v.model.name],
               ['Year', String(v.year)],
               ['Condition', conditionLabel[v.condition]],
+              ['Source', v.source ? sourceLabel[v.source] : null],
               ['Mileage', formatMileage(v)],
               ['Transmission', titleCase(v.transmission)],
               ['Fuel', titleCase(v.fuelType)],

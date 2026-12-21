@@ -23,13 +23,13 @@ describe('formatting', () => {
     expect(titleCase('AUTOMATIC')).toBe('Automatic');
     expect(
       vehicleMeta({
-        condition: 'FOREIGN_USED',
+        condition: 'USED_CLEAN',
         transmission: 'AUTOMATIC',
         mileage: null,
         mileageUnit: 'KM',
         mileageKm: null,
       } as never),
-    ).toBe('Foreign used · Automatic');
+    ).toBe('Used, no salvage history · Automatic');
   });
 });
 

@@ -22,7 +22,8 @@ describe('Admin vehicles (VEH-001 to VEH-004, VEH-015, VEH-020)', () => {
     price: 16700,
     priceNegotiable: true,
     priceIncludes: ['CUSTOMS_DUTY', 'REGISTRATION'],
-    condition: 'FOREIGN_USED',
+    condition: 'USED_CLEAN',
+    source: 'AUCTION',
     vin: ' 4t1b11hk5ju123456 ',
     customsStatus: 'CLEARED',
     registrationStatus: 'REGISTERED',
@@ -65,9 +66,14 @@ describe('Admin vehicles (VEH-001 to VEH-004, VEH-015, VEH-020)', () => {
     const { body: updated } = await http()
       .patch(`/api/v1/admin/vehicles/${body.data.id}`)
       .set('Cookie', manager)
-      .send({ mileage: null, exteriorColor: null, videoUrl: null })
+      .send({ mileage: null, exteriorColor: null, videoUrl: null, source: null })
       .expect(200);
-    expect(updated.data).toMatchObject({ mileage: null, exteriorColor: null, videoUrl: null });
+    expect(updated.data).toMatchObject({
+      mileage: null,
+      exteriorColor: null,
+      videoUrl: null,
+      source: null,
+    });
   });
 
   describe('access', () => {
@@ -105,6 +111,8 @@ describe('Admin vehicles (VEH-001 to VEH-004, VEH-015, VEH-020)', () => {
         currency: 'USD',
         priceNegotiable: true,
         priceIncludes: ['CUSTOMS_DUTY', 'REGISTRATION'],
+        condition: 'USED_CLEAN',
+        source: 'AUCTION',
         vin: '4T1B11HK5JU123456',
         customsStatus: 'CLEARED',
         registrationStatus: 'REGISTERED',

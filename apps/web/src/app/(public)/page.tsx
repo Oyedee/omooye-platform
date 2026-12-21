@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ButtonLink, buttonClass } from '@/components/button';
 import { Section } from '@/components/brand-bits';
+import { ServicesContent } from '@/components/services';
 import { TrackedLink } from '@/components/tracked-link';
 import { VehicleGrid } from '@/components/vehicle-card';
 import {
@@ -14,6 +15,7 @@ import {
   getTestimonials,
 } from '@/lib/api';
 import { brand } from '@/lib/brand';
+import { shippingSummary } from '@/lib/services';
 import { contactFrom, whatsappLink } from '@/lib/site';
 
 export const revalidate = 60;
@@ -57,7 +59,7 @@ export default async function HomePage() {
                 <p className="max-w-prose text-body-lg text-white/85">
                   {hero
                     ? hero.subheadline
-                    : 'We buy at Copart, IAA and Manheim and ship from Fontana, California to Nigeria. Prices are in US dollars, with the naira equivalent beside them.'}
+                    : `We buy at Copart, IAA and Manheim. ${shippingSummary} Prices are in US dollars, with the naira equivalent beside them.`}
                 </p>
               )}
               <form
@@ -200,6 +202,19 @@ export default async function HomePage() {
         </Section>
       )}
 
+      <Section
+        kicker="Services"
+        title="Shipping and services"
+        tone="sky"
+        action={
+          <ButtonLink href="/services" variant="outline">
+            More on services
+          </ButtonLink>
+        }
+      >
+        <ServicesContent />
+      </Section>
+
       <Section title="Why buy with OMO-OYE">
         <ol className="grid gap-4 md:grid-cols-3">
           {[
@@ -211,7 +226,7 @@ export default async function HomePage() {
             {
               Icon: Ship,
               title: 'Shipped home',
-              text: 'We ship cars, goods and luggage from Fontana, California to Nigeria.',
+              text: shippingSummary,
             },
             {
               Icon: Phone,

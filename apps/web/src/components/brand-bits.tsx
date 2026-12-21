@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/** The logo's AUTO, GOODS, SHIPMENT strip: a black rule over a dark-to-steel bar. */
+/** The tagline strip (Auto Sales, Moving, and Exporting): a black rule over a dark-to-steel bar. */
 export function TaglineBar({ children }: { children: ReactNode }) {
   return (
     <div className="bg-gradient-to-r from-ink to-tag-steel px-4 py-2.5 text-center font-ui text-eyebrow font-semibold tracking-[0.28em] text-white/90 uppercase">

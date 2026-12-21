@@ -153,7 +153,7 @@ export async function createVehicle(
       categoryId: catalogue.cars.id,
       year: 2022,
       price: '16700',
-      condition: 'FOREIGN_USED',
+      condition: 'USED_CLEAN',
       vin: '4T1B11HK5JU123456',
       customsStatus: 'CLEARED',
       registrationStatus: 'REGISTERED',

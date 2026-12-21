@@ -1,4 +1,4 @@
-import { GoneException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { notFound } from '../../common/http/errors.js';
 import {
   AvailabilityStatus,
@@ -8,16 +8,21 @@ import {
 } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { KM_PER_MILE } from '../../settings/pricing.js';
-import { SettingsService } from '../../settings/settings.service.js';
 import type { PublicVehiclesQuery } from './dto/public-vehicles.query.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** On sale: published and available or reserved (BR-003, BR-006). */
+/** On sale: published and available or reserved. Featured, recent and similar cars. */
 export const ON_SALE = {
   listingStatus: ListingStatus.PUBLISHED,
   availabilityStatus: { in: [AvailabilityStatus.AVAILABLE, AvailabilityStatus.RESERVED] },
 } satisfies Prisma.VehicleWhereInput;
+
+/**
+ * On the website: every published vehicle, sold ones included (marked Sold). A vehicle only
+ * leaves the website when it is unpublished or archived.
+ */
+export const LISTED = { listingStatus: ListingStatus.PUBLISHED } satisfies Prisma.VehicleWhereInput;
+
+const SOLD = { availabilityStatus: AvailabilityStatus.SOLD } satisfies Prisma.VehicleWhereInput;
 
 const catalogueSelect = { select: { name: true, slug: true } } as const;
 
@@ -49,24 +54,39 @@ const ORDER: Record<PublicVehiclesQuery['sort'], Prisma.VehicleOrderByWithRelati
 /** The public vehicle API (API spec §3, VEH-005, VEH-006, VEH-016, VEH-017). */
 @Injectable()
 export class PublicVehiclesService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly settings: SettingsService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * The listing: cars on sale first in the chosen order, then sold cars in the same order,
+   * paged as one list.
+   */
   async browse(query: PublicVehiclesQuery) {
     const where = await this.filters(query);
-    const [items, total] = await this.prisma.$transaction([
-      this.prisma.vehicle.findMany({
-        where,
-        include: publicCardInclude,
-        orderBy: ORDER[query.sort],
-        skip: (query.page - 1) * query.limit,
-        take: query.limit,
-      }),
-      this.prisma.vehicle.count({ where }),
+    const onSale: Prisma.VehicleWhereInput = { AND: [where, ON_SALE] };
+    const sold: Prisma.VehicleWhereInput = { AND: [where, SOLD] };
+    const [onSaleTotal, soldTotal] = await this.prisma.$transaction([
+      this.prisma.vehicle.count({ where: onSale }),
+      this.prisma.vehicle.count({ where: sold }),
     ]);
-    return { items, total };
+
+    const start = (query.page - 1) * query.limit;
+    const fromOnSale = Math.max(0, Math.min(query.limit, onSaleTotal - start));
+    const fromSold = query.limit - fromOnSale;
+    const page = (part: Prisma.VehicleWhereInput, skip: number, take: number) =>
+      take > 0
+        ? this.prisma.vehicle.findMany({
+            where: part,
+            include: publicCardInclude,
+            orderBy: ORDER[query.sort],
+            skip,
+            take,
+          })
+        : Promise.resolve([]);
+    const [available, soldItems] = await Promise.all([
+      page(onSale, start, fromOnSale),
+      page(sold, Math.max(0, start - onSaleTotal), fromSold),
+    ]);
+    return { items: [...available, ...soldItems], total: onSaleTotal + soldTotal };
   }
 
   /** Featured, never sold (BR-006). */
@@ -89,26 +109,15 @@ export class PublicVehiclesService {
   }
 
   /**
-   * A published vehicle by slug, sold ones included (AM-06). Drafts, unpublished and
-   * archived vehicles are 404; a sale older than `sold_gone_days` is 410.
+   * A published vehicle by slug, sold ones included for as long as they stay published.
+   * Drafts, unpublished and archived vehicles are 404.
    */
-  async bySlug(slug: string, now = new Date()): Promise<PublicDetailRecord> {
+  async bySlug(slug: string): Promise<PublicDetailRecord> {
     const vehicle = await this.prisma.vehicle.findFirst({
-      where: { slug, listingStatus: ListingStatus.PUBLISHED },
+      where: { slug, ...LISTED },
       include: publicDetailInclude,
     });
     if (!vehicle) throw notFound('Vehicle not found');
-
-    if (vehicle.availabilityStatus === AvailabilityStatus.SOLD) {
-      const { goneDays } = await this.settings.soldPeriods();
-      const soldAt = vehicle.soldAt ?? vehicle.updatedAt;
-      if (now.getTime() - soldAt.getTime() > goneDays * DAY_MS) {
-        throw new GoneException({
-          success: false,
-          message: 'This vehicle was sold and its page has been removed',
-        });
-      }
-    }
     return vehicle;
   }
 
@@ -139,27 +148,17 @@ export class PublicVehiclesService {
     return candidates.sort((a, b) => score(a) - score(b)).slice(0, limit);
   }
 
-  /**
-   * WEB-011, AM-06: slugs for the sitemap. Sold vehicles stay for `sold_sitemap_days`.
-   */
-  async sitemap(now = new Date()) {
-    const { sitemapDays } = await this.settings.soldPeriods();
-    const cutoff = new Date(now.getTime() - sitemapDays * DAY_MS);
+  /** WEB-011: slugs for the sitemap: every vehicle on the website, sold ones included. */
+  async sitemap() {
     return this.prisma.vehicle.findMany({
-      where: {
-        listingStatus: ListingStatus.PUBLISHED,
-        OR: [
-          { availabilityStatus: { not: AvailabilityStatus.SOLD } },
-          { availabilityStatus: AvailabilityStatus.SOLD, soldAt: { gte: cutoff } },
-        ],
-      },
+      where: LISTED,
       select: { slug: true, updatedAt: true },
       orderBy: { publishedAt: 'desc' },
     });
   }
 
   private async filters(q: PublicVehiclesQuery): Promise<Prisma.VehicleWhereInput> {
-    const and: Prisma.VehicleWhereInput[] = [ON_SALE];
+    const and: Prisma.VehicleWhereInput[] = [LISTED];
 
     if (q.search) {
       // Full-text match on title and description (the GIN index), or a partial title or

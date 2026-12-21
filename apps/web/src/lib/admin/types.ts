@@ -35,6 +35,7 @@ export interface AdminVehicleSummary {
   category: Ref;
   price: number;
   condition: string;
+  source: string | null;
   mileage: number | null;
   mileageUnit: 'KM' | 'MI';
   listingStatus: ListingStatus;

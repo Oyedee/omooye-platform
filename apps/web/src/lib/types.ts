@@ -1,7 +1,8 @@
 /** Shapes returned by the public API (API spec §3, §4, §5, §11). */
 
 export type Availability = 'AVAILABLE' | 'RESERVED' | 'SOLD';
-export type Condition = 'BRAND_NEW' | 'FOREIGN_USED' | 'LOCALLY_USED';
+export type Condition = 'NEW_ZERO_MILES' | 'USED_CLEAN' | 'SALVAGE';
+export type VehicleSource = 'DEALERSHIP' | 'AUCTION' | 'INDIVIDUAL';
 export type CustomsStatus = 'CLEARED' | 'NOT_CLEARED' | 'NOT_APPLICABLE';
 export type RegistrationStatus = 'REGISTERED' | 'UNREGISTERED';
 export type MileageUnit = 'KM' | 'MI';
@@ -38,6 +39,7 @@ export interface VehicleCard {
 
 export interface VehicleDetail extends VehicleCard {
   vinLast6: string | null;
+  source: VehicleSource | null;
   customsStatus: CustomsStatus;
   registrationStatus: RegistrationStatus;
   platesIncluded: boolean;
@@ -83,6 +85,11 @@ export interface MakeWithModels {
   models: { id: string; name: string; slug: string }[];
 }
 
+export interface LogoSubtitle {
+  text: string;
+  italic: boolean;
+}
+
 export interface PublicSettings {
   dealershipName: string | null;
   phone: string | null;
@@ -93,6 +100,8 @@ export interface PublicSettings {
   socialLinks: Partial<Record<'facebook' | 'instagram' | 'tiktok' | 'youtube' | 'x', string>>;
   homepageHero: { headline: string; subheadline?: string } | null;
   aboutText: string | null;
+  /** The small line under the logo; the API fills in "Enterprise" in italics by default. */
+  logoSubtitle: LogoSubtitle;
   currency: 'USD';
   usdRate: { rate: number; setAt: string } | null;
   privacyPolicyVersion: string | null;

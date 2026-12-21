@@ -77,17 +77,33 @@ describe('Content management (CMS-001 to CMS-008)', () => {
       expect(await prisma.auditLog.count({ where: { action: 'settings.updated' } })).toBe(2);
     });
 
+    it('shows "Enterprise" in italics under the logo until a Super Admin changes it', async () => {
+      const subtitle = async () =>
+        (await http().get('/api/v1/settings/public')).body.data.logoSubtitle;
+      expect(await subtitle()).toEqual({ text: 'Enterprise', italic: true });
+
+      await patch(superAdmin, { logoSubtitle: { text: ' Enterprise LLC ', italic: false } }).expect(
+        200,
+      );
+      expect(await subtitle()).toEqual({ text: 'Enterprise LLC', italic: false });
+
+      await patch(superAdmin, { logoSubtitle: null }).expect(200);
+      expect(await subtitle()).toEqual({ text: 'Enterprise', italic: true });
+    });
+
     it('rejects bad values with field errors', async () => {
       const fields = async (body: Record<string, unknown>) =>
         (await patch(superAdmin, body).expect(422)).body.errors.map(
           (e: { field: string }) => e.field,
         );
       expect(await fields({ whatsappNumber: '12' })).toEqual(['whatsappNumber']);
+      expect(await fields({ logoSubtitle: { text: '', italic: true } })).toEqual([
+        'logoSubtitle.text',
+      ]);
       expect(await fields({ usdRate: 1.6 })).toEqual(['usdRate']);
       expect(await fields({ socialLinks: { instagram: 'http://insecure.example' } })).toEqual([
         'socialLinks.instagram',
       ]);
-      expect(await fields({ soldSitemapDays: 120, soldGoneDays: 100 })).toEqual(['soldGoneDays']);
       expect(await fields({ privacyPolicyVersion: '2030-01-01' })).toEqual([
         'privacyPolicyVersion',
       ]);

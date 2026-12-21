@@ -29,16 +29,18 @@ describe('Public vehicles and settings (VEH-005, VEH-006, VEH-016, VEH-017, AM-0
     catalogue = await seedCatalogue(prisma);
   });
 
-  it('lists only published vehicles on sale, without VINs', async () => {
+  it('lists published vehicles, sold ones last, without VINs', async () => {
     const live = await published();
     const reserved = await published({ availabilityStatus: 'RESERVED' });
-    await published({ availabilityStatus: 'SOLD', soldAt: new Date() });
+    const sold = await published({ availabilityStatus: 'SOLD', soldAt: new Date() });
     await createVehicle(prisma, catalogue, { images: 1 }); // draft
     await published({ listingStatus: 'ARCHIVED' });
+    await published({ listingStatus: 'UNPUBLISHED', availabilityStatus: 'SOLD' });
 
     const { body } = await http().get('/api/v1/vehicles').expect(200);
-    expect(body.meta).toMatchObject({ total: 2, page: 1, limit: 12 });
-    expect(slugs(body).sort()).toEqual([live.slug, reserved.slug].sort());
+    expect(body.meta).toMatchObject({ total: 3, page: 1, limit: 12 });
+    expect(slugs(body).slice(0, 2).sort()).toEqual([live.slug, reserved.slug].sort());
+    expect(slugs(body)[2]).toBe(sold.slug);
     expect(JSON.stringify(body)).not.toContain('4T1B11HK5JU123456');
     expect(body.data[0].primaryImage).toMatchObject({ url: expect.stringContaining('cloudinary') });
   });
@@ -135,7 +137,26 @@ describe('Public vehicles and settings (VEH-005, VEH-006, VEH-016, VEH-017, AM-0
     expect(body.data.images[0]).toMatchObject({ url: expect.any(String), alt: expect.any(String) });
   });
 
-  it('returns 404 for drafts and archived vehicles, and 410 for long-sold ones', async () => {
+  it('pages through cars on sale, then sold ones', async () => {
+    const soldCheap = await published({ price: '5000', availabilityStatus: 'SOLD' });
+    const a = await published({ price: '9000' });
+    const b = await published({ price: '8000' });
+    const c = await published({ price: '7000' });
+    const soldDear = await published({ price: '50000', availabilityStatus: 'SOLD' });
+
+    const page = async (n: number) => {
+      const { body } = await http()
+        .get(`/api/v1/vehicles?sort=price_asc&limit=2&page=${n}`)
+        .expect(200);
+      expect(body.meta.total).toBe(5);
+      return slugs(body);
+    };
+    expect(await page(1)).toEqual([c.slug, b.slug]);
+    expect(await page(2)).toEqual([a.slug, soldCheap.slug]);
+    expect(await page(3)).toEqual([soldDear.slug]);
+  });
+
+  it('returns 404 for drafts and archived vehicles, and keeps sold pages until archived', async () => {
     const draft = await createVehicle(prisma, catalogue, { images: 1 });
     const archived = await published({ listingStatus: 'ARCHIVED' });
     const recentSale = await published({
@@ -151,10 +172,12 @@ describe('Public vehicles and settings (VEH-005, VEH-006, VEH-016, VEH-017, AM-0
     await http().get(`/api/v1/vehicles/${archived.slug}`).expect(404);
     const sold = await http().get(`/api/v1/vehicles/${recentSale.slug}`).expect(200);
     expect(sold.body.data.availabilityStatus).toBe('SOLD');
-    await http().get(`/api/v1/vehicles/${oldSale.slug}`).expect(410);
+    await http().get(`/api/v1/vehicles/${oldSale.slug}`).expect(200);
+    const archivedSale = await published({ listingStatus: 'ARCHIVED', availabilityStatus: 'SOLD' });
+    await http().get(`/api/v1/vehicles/${archivedSale.slug}`).expect(404);
   });
 
-  it('features only unsold vehicles and keeps sold ones in the sitemap for 90 days', async () => {
+  it('features only unsold vehicles and keeps sold ones in the sitemap until archived', async () => {
     const featured = await published({ isFeatured: true });
     await published({ isFeatured: true, availabilityStatus: 'SOLD', soldAt: new Date() });
     const soldRecently = await published({
@@ -171,7 +194,7 @@ describe('Public vehicles and settings (VEH-005, VEH-006, VEH-016, VEH-017, AM-0
 
     const map = slugs((await http().get('/api/v1/vehicles/sitemap').expect(200)).body);
     expect(map).toContain(soldRecently.slug);
-    expect(map).not.toContain(soldLongAgo.slug);
+    expect(map).toContain(soldLongAgo.slug);
   });
 
   it('suggests similar vehicles on sale, same make first', async () => {

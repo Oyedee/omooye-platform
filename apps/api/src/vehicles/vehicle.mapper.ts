@@ -45,6 +45,7 @@ export function toAdminVehicle(v: AdminVehicleRecord) {
     priceNegotiable: v.priceNegotiable,
     priceIncludes: v.priceIncludes,
     condition: v.condition,
+    source: v.source,
     vin: v.vin,
     customsStatus: v.customsStatus,
     registrationStatus: v.registrationStatus,

@@ -3,13 +3,11 @@
 import { type FormEvent, useMemo, useState } from 'react';
 import { AdminApiError } from '@/lib/admin/client';
 import type { AdminVehicle, Category, Make } from '@/lib/admin/types';
+import { conditionLabel, sourceLabel } from '@/lib/format';
 import { Button, Checkbox, ErrorNotice, Field, inputClass } from './ui';
 
-const CONDITIONS = [
-  ['FOREIGN_USED', 'Foreign used'],
-  ['LOCALLY_USED', 'Nigerian used'],
-  ['BRAND_NEW', 'Brand new'],
-] as const;
+const CONDITIONS = Object.entries(conditionLabel);
+const SOURCES = [['', 'Not recorded'], ...Object.entries(sourceLabel)] as const;
 const CUSTOMS = [
   ['CLEARED', 'Duty paid'],
   ['NOT_CLEARED', 'Duty not paid'],
@@ -38,6 +36,7 @@ interface Values {
   priceNegotiable: boolean;
   priceIncludes: string[];
   condition: string;
+  source: string;
   vin: string;
   customsStatus: string;
   registrationStatus: string;
@@ -64,7 +63,8 @@ function initialValues(v?: AdminVehicle): Values {
     price: v ? String(v.price) : '',
     priceNegotiable: v?.priceNegotiable ?? false,
     priceIncludes: v?.priceIncludes ?? [],
-    condition: v?.condition ?? 'FOREIGN_USED',
+    condition: v?.condition ?? 'USED_CLEAN',
+    source: v?.source ?? '',
     vin: v?.vin ?? '',
     customsStatus: v?.customsStatus ?? 'NOT_CLEARED',
     registrationStatus: v?.registrationStatus ?? 'UNREGISTERED',
@@ -104,6 +104,7 @@ function toPayload(values: Values) {
     priceNegotiable: values.priceNegotiable,
     priceIncludes: values.priceIncludes,
     condition: values.condition,
+    source: optional(values.source),
     vin: optional(values.vin),
     customsStatus: values.customsStatus,
     registrationStatus: values.registrationStatus,
@@ -291,6 +292,9 @@ export function VehicleForm({
         </Field>
         <Field label="Condition" required error={err('condition')}>
           {select('condition', CONDITIONS)}
+        </Field>
+        <Field label="Source" hint="Where we bought it." error={err('source')}>
+          {select('source', SOURCES)}
         </Field>
         <Field
           label="Listing title"

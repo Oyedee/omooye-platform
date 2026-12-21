@@ -181,6 +181,7 @@ The dark values exist in `apps/web/src/styles/tokens.css` under `[data-theme='da
 ## Components
 
 - Vehicle card: an inset photo with the status badge over its top-left corner, then title, specs line, stock number chip, and a divider above the price. The whole card is the link. The WhatsApp button sits above that link.
+- Logo: the registered name is OMO-OYE Enterprise, so a small `ink-subtle` caption ("Enterprise" in italics by default, editable in Settings) sits centred under the header logo. It stays quiet so it never competes with the OMO-OYE wordmark.
 - Section heading: an optional kicker pill (navy tint with an orange dot), then an extra-bold title, with an optional outline action on the right.
 - Dashboard: a light sidebar on the canvas. The current item is a white card with navy text and an orange icon. Tables sit in a white rounded card with a sunken header row. Loading states are skeleton bars, and empty states are a dashed panel.
 - Vehicle photos: the main photo opens a full-screen viewer with swipe, arrow buttons, arrow keys and thumbnails. Clicking a photo there zooms it 2.5× towards the click point, and moving the pointer pans it.
