@@ -119,3 +119,45 @@ export interface Testimonial {
   content: string;
   rating: number | null;
 }
+
+export interface FeeTier {
+  from: number;
+  fee: number;
+}
+
+export type VehicleSize = 'car' | 'suv' | 'large';
+export type ImportRoute = 'containerWest' | 'containerEast' | 'roro';
+
+/** The import cost calculator's rates, in US dollars and percentages. */
+export interface ImportRates {
+  auctionBuyerFees: FeeTier[];
+  auctionBuyerPercentFrom: number;
+  auctionBuyerPercent: number;
+  auctionBidFees: FeeTier[];
+  auctionGateFee: number;
+  auctionEnvironmentalFee: number;
+  auctionTitleFee: number;
+  trucking: Record<'under100' | 'under500' | 'under1000' | 'over1000', number>;
+  freight: Record<ImportRoute, Record<VehicleSize, number>>;
+  exportDocsFee: number;
+  insurancePercent: number;
+  inspectionFee: number;
+  dutyPercent: number;
+  surchargePercent: number;
+  levyUsedPercent: number;
+  levyNewPercent: number;
+  greenTaxMidPercent: number;
+  greenTaxLargePercent: number;
+  etlsPercent: number;
+  fobPercent: number;
+  vatPercent: number;
+  maxAgeYears: number;
+  terminalFee: number;
+  clearingAgentFee: number;
+  storagePerDay: number;
+  deliveryLagos: number;
+  deliveryOther: number;
+  registrationFee: number;
+  serviceFee: number;
+  serviceFeePercent: number;
+}

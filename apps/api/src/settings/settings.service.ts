@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { IMPORT_RATES_REVIEWED, importRates } from './import-rates.js';
 import { freshRate, type UsdRate } from './pricing.js';
 
 /** The version of the privacy policy page on the website (apps/web/src/app/(public)/privacy). */
@@ -45,6 +46,15 @@ export class SettingsService {
       where: { key: 'customer_retention_months' },
     });
     return typeof row?.value === 'number' && row.value > 0 ? row.value : 24;
+  }
+
+  /** GET /settings/import-rates: for the website's import cost calculator. */
+  async importRates() {
+    const row = await this.prisma.siteSetting.findUnique({ where: { key: 'import_rates' } });
+    return {
+      rates: importRates(row?.value),
+      reviewedAt: row?.updatedAt.toISOString() ?? IMPORT_RATES_REVIEWED,
+    };
   }
 
   /** GET /settings/public (API spec §11). Internal settings never leave the API. */

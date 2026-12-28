@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Calculator,
   Car,
   ChartColumn,
   CircleHelp,
@@ -51,6 +52,12 @@ const NAV: { href: string; label: string; Icon: typeof Car; roles: Role[] }[] = 
   },
   { href: '/admin/faqs', label: 'FAQs', Icon: CircleHelp, roles: ['SUPER_ADMIN'] },
   { href: '/admin/testimonials', label: 'Testimonials', Icon: Quote, roles: ['SUPER_ADMIN'] },
+  {
+    href: '/admin/import-rates',
+    label: 'Import rates',
+    Icon: Calculator,
+    roles: ['SUPER_ADMIN'],
+  },
   { href: '/admin/settings', label: 'Settings', Icon: Settings, roles: ['SUPER_ADMIN'] },
 ];
 

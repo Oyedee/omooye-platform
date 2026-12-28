@@ -2,7 +2,8 @@
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1';
 
-export type Placement = 'HOMEPAGE' | 'LISTING_CARD' | 'VEHICLE_DETAIL' | 'CONTACT';
+export type Placement =
+  'HOMEPAGE' | 'LISTING_CARD' | 'VEHICLE_DETAIL' | 'CONTACT' | 'IMPORT_CALCULATOR';
 export type EventType = 'VEHICLE_VIEW' | 'WHATSAPP_CLICK' | 'PHONE_CLICK';
 
 const VISITOR_KEY = 'omooye_vid';

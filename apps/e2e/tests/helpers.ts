@@ -9,3 +9,19 @@ export async function signIn(page: Page, next = '/admin') {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(new RegExp(`${next.replace(/\//g, '\\/')}$`));
 }
+
+let session: Awaited<ReturnType<ReturnType<Page['context']>['cookies']>> | null = null;
+
+/**
+ * Opens a dashboard page signed in, reusing one session between tests: the API allows only five
+ * sign-ins a minute. Tests about signing in or out use `signIn`, so they never end this session.
+ */
+export async function openSignedIn(page: Page, path: string) {
+  if (session) {
+    await page.context().addCookies(session);
+    await page.goto(path);
+    return;
+  }
+  await signIn(page, path);
+  session = await page.context().cookies();
+}

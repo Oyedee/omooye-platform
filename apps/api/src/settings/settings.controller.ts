@@ -10,6 +10,11 @@ import { SettingsService } from './settings.service.js';
 export class SettingsController {
   constructor(private readonly settings: SettingsService) {}
 
+  @Get('import-rates')
+  async importRates() {
+    return ok(await this.settings.importRates(), 'Import rates retrieved successfully');
+  }
+
   @Get('public')
   async publicSettings() {
     return ok(await this.settings.publicSettings(), 'Settings retrieved successfully');

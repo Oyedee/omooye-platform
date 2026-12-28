@@ -2,6 +2,7 @@ import 'server-only';
 import type {
   Category,
   Faq,
+  ImportRates,
   Make,
   MakeWithModels,
   PageMeta,
@@ -93,6 +94,14 @@ export const getMake = (slug: string) =>
 
 export const getSettings = () =>
   orFallback(async () => (await get<PublicSettings>('/settings/public')).data, null);
+
+/** The import cost calculator's rates, and when they were last changed or checked. */
+export const getImportRates = () =>
+  orFallback(
+    async () =>
+      (await get<{ rates: ImportRates; reviewedAt: string }>('/settings/import-rates')).data,
+    null,
+  );
 
 export const getFaqs = () => orFallback(async () => (await get<Faq[]>('/faqs')).data, []);
 

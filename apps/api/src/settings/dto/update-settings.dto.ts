@@ -16,6 +16,7 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
+import { ImportRates } from './import-rates.dto.js';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 /** null clears an optional setting; undefined leaves it alone. */
@@ -144,6 +145,13 @@ export class UpdateSettingsDto {
   @ValidateNested()
   @Type(() => LogoSubtitle)
   logoSubtitle?: LogoSubtitle | null;
+
+  /** The import cost calculator's rates; null goes back to the defaults. */
+  @IsOptional()
+  @unlessNull<UpdateSettingsDto>('importRates')
+  @ValidateNested()
+  @Type(() => ImportRates)
+  importRates?: ImportRates | null;
 
   /** The About page's text; paragraphs separated by blank lines. */
   @IsOptional()

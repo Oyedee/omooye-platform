@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { PUBLISHED_CAR } from '../fixtures.js';
-import { signIn } from './helpers.js';
+import { openSignedIn } from './helpers.js';
 
 // QA-006: a visitor's enquiry reaches the dashboard and is worked on there.
 test('a website enquiry reaches the dashboard and moves through its statuses', async ({ page }) => {
@@ -17,7 +17,7 @@ test('a website enquiry reaches the dashboard and moves through its statuses', a
   await expect(reference).toBeVisible();
   const ref = (await reference.textContent())!.trim();
 
-  await signIn(page, '/admin/enquiries');
+  await openSignedIn(page, '/admin/enquiries');
   await page.getByRole('link', { name: ref }).click();
   await expect(page.getByRole('heading', { name: `Enquiry ${ref}` })).toBeVisible();
   await expect(page.getByText('+2348035550101')).toBeVisible();

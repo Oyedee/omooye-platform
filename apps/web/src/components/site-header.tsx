@@ -9,6 +9,7 @@ import { MobileMenu } from './mobile-menu';
 
 const NAV = [
   { href: '/vehicles', label: 'Cars for sale' },
+  { href: '/import-calculator', label: 'Import calculator' },
   { href: '/services', label: 'Services' },
   { href: '/about', label: 'About us' },
   { href: '/contact', label: 'Contact' },
@@ -55,7 +56,7 @@ export function SiteHeader({
             </span>
           )}
         </Link>
-        <nav aria-label="Main" className="hidden items-center gap-3 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-3 lg:flex">
           <ul className="flex items-center gap-1 rounded-full bg-surface p-1 shadow-card">
             {NAV.map((item) => (
               <li key={item.href}>
@@ -73,7 +74,7 @@ export function SiteHeader({
             <span className="tabular-nums">{contact.phoneDisplay}</span>
           </a>
         </nav>
-        <MobileMenu className="group relative md:hidden">
+        <MobileMenu className="group relative lg:hidden">
           <summary
             className="pressable flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full bg-surface px-4 py-2 font-ui text-label font-semibold shadow-card [&::-webkit-details-marker]:hidden"
             aria-label="Menu"
