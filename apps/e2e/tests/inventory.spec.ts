@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { DRAFT_CAR, PUBLISHED_CAR } from '../fixtures.js';
-import { signIn } from './helpers.js';
+import { openSignedIn } from './helpers.js';
 
 // QA-005: inventory management, from the dashboard to the public site.
 test.describe('Inventory', () => {
   test('adds a draft vehicle, and refuses to publish it without a photo', async ({ page }) => {
-    await signIn(page, '/admin/vehicles/new');
+    await openSignedIn(page, '/admin/vehicles/new');
     await page.getByLabel('Make').selectOption({ label: 'Honda' });
     await page.getByLabel('Model').selectOption({ label: 'Accord' });
     await page.getByLabel('Year').fill('2019');

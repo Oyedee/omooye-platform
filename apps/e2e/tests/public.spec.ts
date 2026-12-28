@@ -29,3 +29,33 @@ test('a missing car is a 404 page', async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { name: /can.t find that page/ })).toBeVisible();
 });
+
+test('the import calculator is in the menu and adds up a landed cost', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/');
+  if (isMobile) await page.getByText('Menu', { exact: true }).click();
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Import calculator' })
+    .last()
+    .click();
+  await expect(page).toHaveURL(/\/import-calculator$/);
+
+  const estimate = page.getByRole('region', { name: 'Estimated landed cost' });
+  await expect(estimate).toContainText('Enter the winning bid');
+  await page.getByLabel('Winning bid').fill('10,000');
+  await expect(estimate).toContainText('Auction buyer fee');
+  await expect(estimate).toContainText('Import duty');
+  await expect(estimate).toContainText('VAT');
+
+  await page.getByText('Dealer or owner').click();
+  await expect(estimate).not.toContainText('Auction buyer fee');
+
+  await page.getByLabel('Model year').fill('2005');
+  await expect(page.getByText(/may not be allowed into Nigeria/)).toBeVisible();
+
+  await page.getByLabel('Car price').fill('ten');
+  await expect(estimate).toContainText('Correct the highlighted fields');
+});

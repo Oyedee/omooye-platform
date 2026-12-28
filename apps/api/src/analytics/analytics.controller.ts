@@ -9,7 +9,13 @@ import { AnalyticsEventType, ListingStatus } from '../generated/prisma/client.js
 import { PrismaService } from '../prisma/prisma.service.js';
 import { sessionHash, stripQuery } from './analytics.js';
 
-export const PLACEMENTS = ['HOMEPAGE', 'LISTING_CARD', 'VEHICLE_DETAIL', 'CONTACT'] as const;
+export const PLACEMENTS = [
+  'HOMEPAGE',
+  'LISTING_CARD',
+  'VEHICLE_DETAIL',
+  'CONTACT',
+  'IMPORT_CALCULATOR',
+] as const;
 
 export class AnalyticsEventDto {
   @IsEnum(AnalyticsEventType)

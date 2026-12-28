@@ -91,6 +91,45 @@ describe('Content management (CMS-001 to CMS-008)', () => {
       expect(await subtitle()).toEqual({ text: 'Enterprise', italic: true });
     });
 
+    it('serves default import rates until a Super Admin saves their own', async () => {
+      const rates = async () =>
+        (await http().get('/api/v1/settings/import-rates').expect(200)).body.data.rates;
+      const defaults = await rates();
+      expect(defaults).toMatchObject({ dutyPercent: 20, levyUsedPercent: 5, serviceFee: 0 });
+
+      await patch(manager, { importRates: { ...defaults, serviceFee: 500 } }).expect(403);
+      const saved = await patch(superAdmin, {
+        importRates: { ...defaults, levyUsedPercent: 10, serviceFee: 500 },
+      }).expect(200);
+      expect(saved.body.data.importRates.serviceFee).toBe(500);
+      expect(await rates()).toEqual({ ...defaults, levyUsedPercent: 10, serviceFee: 500 });
+
+      await patch(superAdmin, { importRates: null }).expect(200);
+      expect(await rates()).toEqual(defaults);
+    });
+
+    it('rejects import rates that are missing, out of range or out of order', async () => {
+      const defaults = (await http().get('/api/v1/settings/import-rates')).body.data.rates;
+      const fields = async (change: Record<string, unknown>) =>
+        (
+          await patch(superAdmin, { importRates: { ...defaults, ...change } }).expect(422)
+        ).body.errors.map((e: { field: string }) => e.field);
+      expect(await fields({ dutyPercent: 101 })).toEqual(['importRates.dutyPercent']);
+      expect(await fields({ terminalFee: null })).toEqual(['importRates.terminalFee']);
+      expect(await fields({ trucking: { ...defaults.trucking, under500: -1 } })).toEqual([
+        'importRates.trucking.under500',
+      ]);
+      expect(
+        await fields({
+          auctionBidFees: [
+            { from: 0, fee: 0 },
+            { from: 500, fee: 65 },
+            { from: 100, fee: 50 },
+          ],
+        }),
+      ).toEqual(['importRates.auctionBidFees']);
+    });
+
     it('rejects bad values with field errors', async () => {
       const fields = async (body: Record<string, unknown>) =>
         (await patch(superAdmin, body).expect(422)).body.errors.map(

@@ -97,6 +97,7 @@ const PLACEMENT: Record<string, string> = {
   LISTING_CARD: 'Listing cards',
   VEHICLE_DETAIL: 'Vehicle pages',
   CONTACT: 'Contact page',
+  IMPORT_CALCULATOR: 'Import calculator',
   UNKNOWN: 'Elsewhere',
 };
 const count = new Intl.NumberFormat('en-US');

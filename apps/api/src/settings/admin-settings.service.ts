@@ -10,6 +10,7 @@ import { AdminRole, type Prisma } from '../generated/prisma/client.js';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { UpdateSettingsDto } from './dto/update-settings.dto.js';
+import { importRates, tiersInOrder } from './import-rates.js';
 import { RATE_MAX_AGE_MS } from './pricing.js';
 import { PRIVACY_POLICY_VERSION, SettingsService } from './settings.service.js';
 
@@ -25,6 +26,7 @@ const KEYS = {
   homepageHero: 'homepage_hero',
   aboutText: 'about_text',
   logoSubtitle: 'logo_subtitle',
+  importRates: 'import_rates',
   customerRetentionMonths: 'customer_retention_months',
 } as const satisfies Partial<Record<keyof UpdateSettingsDto, string>>;
 
@@ -74,6 +76,7 @@ export class AdminSettingsService {
       homepageHero: value<{ headline: string; subheadline?: string } | null>('homepage_hero', null),
       aboutText: value<string | null>('about_text', null),
       logoSubtitle: SettingsService.logoSubtitle(all.logo_subtitle),
+      importRates: importRates(all.import_rates),
       customerRetentionMonths: value<number>('customer_retention_months', 24),
       privacyPolicyVersion: value<string>('privacy_policy_version', PRIVACY_POLICY_VERSION),
       usdRate: await this.rateStatus(),
@@ -111,7 +114,7 @@ export class AdminSettingsService {
       const value = dto[field];
       if (value === undefined) continue;
       // A blank text field clears the setting, like null.
-      values[key] = value === '' ? null : (value as Prisma.InputJsonValue | null);
+      values[key] = value === '' ? null : (value as unknown as Prisma.InputJsonValue | null);
     }
     if (dto.phone !== undefined && !normalisePhone(dto.phone)) {
       errors.push({ field: 'phone', message: 'Enter a phone number with its country code' });
@@ -130,6 +133,14 @@ export class AdminSettingsService {
       values.social_links = Object.fromEntries(
         Object.entries(dto.socialLinks).filter(([, url]) => url),
       );
+    }
+    for (const table of ['auctionBuyerFees', 'auctionBidFees'] as const) {
+      if (dto.importRates && !tiersInOrder(dto.importRates[table])) {
+        errors.push({
+          field: `importRates.${table}`,
+          message: 'Start the first row at $0 and put the rows in rising order',
+        });
+      }
     }
     if (errors.length) throw validationFailed(errors);
 
